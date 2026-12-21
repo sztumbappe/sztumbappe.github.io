@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="kai的机器人项目与技术笔记：四足运动控制、STM32实时控制、Unitree G1机械臂与Go2仿真。">
+  <title>人形运动控制工程指南 · kaizack</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css?v=k26r2">
+  <script src="/assets/site.js?v=k26r2" defer></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><div class="wrap nav-shell">
+  <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
+<main id="main"><div class="wrap reader"><details class="shelf" open><summary>全部专题</summary><a href="/library/0/" aria-current=page>00　工程指南</a><a href="/library/1/" >01　控制基础与状态估计</a><a href="/library/2/" >02　运动规划与全身控制</a><a href="/library/3/" >03　强化学习与训练诊断</a><a href="/library/4/" >04　地形感知与足式运动</a><a href="/library/5/" >05　运动模仿与技能组合</a><a href="/library/6/" >06　机械臂与移动操作</a><a href="/library/7/" >07　仿真、部署与评估</a></details><article class="prose"><p class="eyebrow">00 / 工程指南</p><h1>人形运动控制工程指南</h1><p>怎样选择一条控制路线</p><h2 id="start">从任务定义开始</h2><p>先写下可用传感器、动作含义、控制周期和失败条件。要稳定站立，可以从固定接触下的力分配入手。要跟随速度指令行走，可以建立本体观测的 PPO 基线。要复现特定动作，首先确认参考动作在机器人上可达。</p><h2 id="check">一次增加一种能力</h2><p>依次验证关节接口、基础闭环、历史观测和专项任务。给每次实验留下配置、评估协议和失败片段。先对齐同一输入下的策略输出，再检查闭环，最后单独记录实机条件。</p><p><a class="button" href="/blog/from-motors-to-tasks/">相关项目与文章 →</a></p></article><aside class="article-toc"><h2>本文目录</h2><nav><a href="#start">从任务定义开始</a><a href="#check">一次增加一种能力</a></nav></aside></div></main><footer class="site-footer"><div class="wrap footer-inner"><span>kaizack · 曾凯</span><span>深圳技术大学 · 机器人工程</span><span>© 2026</span></div></footer></body></html>

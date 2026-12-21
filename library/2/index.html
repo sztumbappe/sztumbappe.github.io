@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="kai的机器人项目与技术笔记：四足运动控制、STM32实时控制、Unitree G1机械臂与Go2仿真。">
+  <title>运动规划与全身控制 · kaizack</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css?v=k26r2">
+  <script src="/assets/site.js?v=k26r2" defer></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><div class="wrap nav-shell">
+  <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
+<main id="main"><div class="wrap reader"><details class="shelf" open><summary>全部专题</summary><a href="/library/0/" >00　工程指南</a><a href="/library/1/" >01　控制基础与状态估计</a><a href="/library/2/" aria-current=page>02　运动规划与全身控制</a><a href="/library/3/" >03　强化学习与训练诊断</a><a href="/library/4/" >04　地形感知与足式运动</a><a href="/library/5/" >05　运动模仿与技能组合</a><a href="/library/6/" >06　机械臂与移动操作</a><a href="/library/7/" >07　仿真、部署与评估</a></details><article class="prose"><p class="eyebrow">02 / MPC · WBC · 轨迹优化</p><h1>运动规划与全身控制</h1><p>从落脚点到关节力矩</p><h2 id="start">先决定下一步踩哪里</h2><p>用质心状态和步态时序确定下一步所需的支撑位置，再筛掉关节不可达、碰撞或落在边缘的点。MPC 滚动更新短时计划，每个周期根据反馈重新求解。</p><h2 id="check">再检查当前时刻能否执行</h2><p>WBC 协调躯干、摆腿和接触任务。以四个点足为例，每足三个力分量共 12 个变量，可以先做静态力平衡与力矩平衡练习。再加入摩擦和执行器约束，记录约束残差与求解耗时。</p><h2 id="reading">论文阅读</h2><p>以下是文献方法摘要，实验效果以原文为准。</p><section id="p241209989"><h3>One Filter · 导航安全过滤</h3><p><strong>更换低层步态策略后，能否沿用已有避障层？</strong></p><p>离线用 Hamilton–Jacobi 可达性构造安全价值，再训练观测条件价值网络。在线从激光观测和近期速度、航向跟踪偏差估计风险，必要时修正上层速度指令。底层继续处理平衡与关节反馈。</p><a href="https://arxiv.org/abs/2412.09989" rel="noreferrer">arXiv 原文 ↗</a></section><section id="p241103481v1"><h3>CCMPC · 概率约束与未知负载</h3><p><strong>质量和落足力臂有偏差时，为什么名义可行的足力仍会打滑？</strong></p><p>用随机单刚体模型传播质量、惯量、足位置与残差带来的不确定性。按风险水平收紧接触力可行域，用前一次解估算裕量并在本轮固定，从而保留凸 QP。输出是支撑足力序列，接触计划外部给定。</p><a href="https://arxiv.org/abs/2411.03481v1" rel="noreferrer">arXiv 原文 ↗</a></section><section id="p250102116"><h3>HLM · 全身运动与操作综述</h3><p><strong>为什么手臂取物会改变整机平衡？</strong></p><p>把接触时序、质心与动量、全身任务和底层执行分开。规划决定哪些接触可用，控制器用当前反馈满足限制。学习策略可以承担参考生成、跟踪或恢复，接入位置决定它依赖哪些传感器。</p><a href="https://arxiv.org/abs/2501.02116" rel="noreferrer">arXiv 原文 ↗</a></section><p><a class="button" href="/blog/contact-stop-review/">相关项目与文章 →</a></p></article><aside class="article-toc"><h2>本文目录</h2><nav><a href="#start">先决定下一步踩哪里</a><a href="#check">再检查当前时刻能否执行</a><a href="#p241209989">One Filter</a><a href="#p241103481v1">CCMPC</a><a href="#p250102116">HLM</a></nav></aside></div></main><footer class="site-footer"><div class="wrap footer-inner"><span>kaizack · 曾凯</span><span>深圳技术大学 · 机器人工程</span><span>© 2026</span></div></footer></body></html>

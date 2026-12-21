@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="kai的机器人项目与技术笔记：四足运动控制、STM32实时控制、Unitree G1机械臂与Go2仿真。">
+  <title>机械臂与移动操作 · kaizack</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css?v=k26r2">
+  <script src="/assets/site.js?v=k26r2" defer></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><div class="wrap nav-shell">
+  <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
+<main id="main"><div class="wrap reader"><details class="shelf" open><summary>全部专题</summary><a href="/library/0/" >00　工程指南</a><a href="/library/1/" >01　控制基础与状态估计</a><a href="/library/2/" >02　运动规划与全身控制</a><a href="/library/3/" >03　强化学习与训练诊断</a><a href="/library/4/" >04　地形感知与足式运动</a><a href="/library/5/" >05　运动模仿与技能组合</a><a href="/library/6/" aria-current=page>06　机械臂与移动操作</a><a href="/library/7/" >07　仿真、部署与评估</a></details><article class="prose"><p class="eyebrow">06 / 双臂 IK · 柔顺控制 · 任务恢复</p><h1>机械臂与移动操作</h1><p>手腕到位后还要检查什么？</p><h2 id="start">沿着轨迹检查逆解</h2><p>把双手目标变换到模型坐标系。沿同一条路径正反扫描，观察肘部、腰部和关节限位。记录滤波前后的末端误差，区分逆解分支跳变与滤波滞后。</p><h2 id="check">把物体纳入任务状态</h2><p>搬运时，同时检查双手误差、物体位姿、接触和任务进度。手臂维持抱箱姿态时也可能已经失去物体，因此需要单独验证失手检测和重新抓取。</p><h2 id="reading">论文阅读</h2><p>以下是文献方法摘要，实验效果以原文为准。</p><section id="p261038027v1"><h3>METATRON · 稀疏目标与全身执行</h3><p><strong>手腕目标超出原地臂展时，谁来决定迈步和转身？</strong></p><p>由完整参考专家提供示范，训练策略从部分身体目标补全全身动作。任务程序描述何时、哪个部位、到哪里，冻结的执行策略根据本体反馈协调重心和关节。提示是结构化目标。</p><a href="https://arxiv.org/abs/2610.38027v1" rel="noreferrer">arXiv 原文 ↗</a></section><section id="p260936808v1"><h3>Spotter · 并行监督与纠错</h3><p><strong>抓空后主策略还在搬运，怎样及时发现并纠正？</strong></p><p>冻结主策略，轻量筛查与动作块执行并行。判别模块结合历史确认错误，使用退回、移动和开合等动作原语修复，验证预期变化后交回控制。监督落后过多时暂停。</p><a href="https://arxiv.org/abs/2609.36808v1" rel="noreferrer">arXiv 原文 ↗</a></section><section id="p261006129v1"><h3>I-BFM · 失败后的交互恢复</h3><p><strong>失手或身体失衡后，如何回到仍能完成任务的状态？</strong></p><p>用在线交互探索和离线动作数据学习共享行为表征，按任务奖励求出行为隐变量。持续参考机器人和物体当前状态，允许重新接近、接触和继续搬运。</p><a href="https://arxiv.org/abs/2610.06129v1" rel="noreferrer">arXiv 原文 ↗</a></section><p><a class="button" href="/projects/g1/">相关项目与文章 →</a></p></article><aside class="article-toc"><h2>本文目录</h2><nav><a href="#start">沿着轨迹检查逆解</a><a href="#check">把物体纳入任务状态</a><a href="#p261038027v1">METATRON</a><a href="#p260936808v1">Spotter</a><a href="#p261006129v1">I-BFM</a></nav></aside></div></main><footer class="site-footer"><div class="wrap footer-inner"><span>kaizack · 曾凯</span><span>深圳技术大学 · 机器人工程</span><span>© 2026</span></div></footer></body></html>

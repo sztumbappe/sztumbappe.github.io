@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="kai的机器人项目与技术笔记：四足运动控制、STM32实时控制、Unitree G1机械臂与Go2仿真。">
+  <title>技术知识库 · kaizack</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css?v=k26r2">
+  <script src="/assets/site.js?v=k26r2" defer></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><div class="wrap nav-shell">
+  <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
+<main id="main"><div class="wrap library"><p class="eyebrow">ROBOTICS / FIELD NOTES</p><h1>技术知识库</h1><p>从控制闭环到实机调试，按问题查阅工程笔记。</p><input type="search" id="search" aria-label="搜索专题、文章和项目" placeholder="搜索算法、论文、项目…　Ctrl K"><div id="results" aria-live="polite"></div>
+<div id="browse"><nav class="tabs"><a href="#topics">专题</a><a href="#paths">学习路线</a><a href="#papers">论文索引</a><a href="#saved">我的收藏</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav>
+<div id="resume"></div><div id="topics"><a class="topic" href="/library/0/"><small>00　/　工程指南</small><h3>人形运动控制工程指南</h3><p>怎样选择一条控制路线　→</p></a><a class="topic" href="/library/1/"><small>01　/　状态估计 · 刚体动力学</small><h3>控制基础与状态估计</h3><p>指令从哪一层开始失真？　→</p></a><a class="topic" href="/library/2/"><small>02　/　MPC · WBC · 轨迹优化</small><h3>运动规划与全身控制</h3><p>从落脚点到关节力矩　→</p></a><a class="topic" href="/library/3/"><small>03　/　PPO · 策略蒸馏 · 世界模型</small><h3>强化学习与训练诊断</h3><p>奖励提高后如何检查策略　→</p></a><a class="topic" href="/library/4/"><small>04　/　Go2 · 视觉 · 落脚预测</small><h3>地形感知与足式运动</h3><p>跑完路线为什么还会擦腿？　→</p></a><a class="topic" href="/library/5/"><small>05　/　Retarget · AMP · BeyondMimic</small><h3>运动模仿与技能组合</h3><p>从视频到可跟踪的机器人动作　→</p></a><a class="topic" href="/library/6/"><small>06　/　双臂 IK · 柔顺控制 · 任务恢复</small><h3>机械臂与移动操作</h3><p>手腕到位后还要检查什么？　→</p></a><a class="topic" href="/library/7/"><small>07　/　Isaac Lab · MuJoCo · Sim2Sim</small><h3>仿真、部署与评估</h3><p>怎样定位跨仿真偏差？　→</p></a></div>
+<h2 id="paths">学习路线</h2><div class="paths">基础控制　<a href="/library/1/">状态估计</a> → <a href="/library/2/">全身控制</a> → <a href="/library/6/">双臂操作</a><br>足式运动　<a href="/library/3/">策略训练</a> → <a href="/library/4/">地形感知</a> → <a href="/library/7/">部署评估</a><br>动作模仿　<a href="/library/5/">重定向与跟踪</a> → <a href="/projects/g1-locomotion/">G1 行走项目</a></div>
+<h2>精选文章</h2><div class="article-grid">
+      <article class="article-card"><div class="article-meta">四足 · 训练技巧</div><h3><a href="/blog/go2-evaluation/">四足强化学习训练技巧</a></h3><p>结合 Go2 实验讲解困难地形采样、对称先验、分段续训与能力保留，附对应论文。</p></article>
+      <article class="article-card"><div class="article-meta">四足 · 控制方法论</div><h3><a href="/blog/contact-stop-review/">四足运动控制方法论</a></h3><p>梳理 MPC/WBC、强化学习与混合控制的职责，结合状态估计、感知和执行器理解方法选择，附学习顺序与论文。</p></article>
+      <article class="article-card"><div class="article-meta">机器人 · 工程理解</div><h3><a href="/blog/from-motors-to-tasks/">从电机到任务：我的机器人理解</a></h3><p>从电机、状态与接触出发，串起机器人如何感知环境、规划动作、执行任务并根据反馈继续调整。</p></article>
+    </div>
+<h2 id="papers">论文索引</h2><div class="papers"><a href="/library/2/#p241209989">One Filter · 导航安全过滤</a><a href="/library/2/#p241103481v1">CCMPC · 概率约束与未知负载</a><a href="/library/2/#p250102116">HLM · 全身运动与操作综述</a><a href="/library/3/#p261012465v1">SGS · 成功率引导采样</a><a href="/library/3/#p261018842v1">Physical RSI · 改进训练流程的证据</a><a href="/library/3/#p261028480v1">SuperMimic · 可微动力学与策略训练</a><a href="/library/4/#p261029612v1">Watch Your Step · 预测落点裁图</a><a href="/library/4/#p260928960v1">Echo in the Steps · 门控记忆</a><a href="/library/4/#p240916784v1">WMP · 视觉世界模型</a><a href="/library/4/#p260530770v1">SSR · 预测触地与提前奖励</a><a href="/library/4/#p260107718v2">Hiking in the Wild · 边缘支撑</a><a href="/library/5/#p260924145v1">MimicAgent · 文字生成四足示范</a><a href="/library/5/#p261012642v2">PriMoRetarget · 优先级重定向</a><a href="/library/5/#p261009055v1">MimicX · 失败驱动的监督修正</a><a href="/library/5/#p260528549v1">SPRINT · 频谱先验与冲刺</a><a href="/library/5/#p250808241v4">BeyondMimic · 引导扩散与技能组合</a><a href="/library/6/#p261038027v1">METATRON · 稀疏目标与全身执行</a><a href="/library/6/#p260936808v1">Spotter · 并行监督与纠错</a><a href="/library/6/#p261006129v1">I-BFM · 失败后的交互恢复</a></div><h2 id="saved">我的收藏</h2><div id="favorites"></div>
+<p>收藏和阅读进度保存在当前浏览器。我的资料将在 Google Drive 打开，需使用有权限的账号登录。上传的文件不会自动公开。</p></div></div></main><footer class="site-footer"><div class="wrap footer-inner"><span>kaizack · 曾凯</span><span>深圳技术大学 · 机器人工程</span><span>© 2026</span></div></footer></body></html>

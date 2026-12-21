@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="kai的机器人项目与技术笔记：四足运动控制、STM32实时控制、Unitree G1机械臂与Go2仿真。">
+  <title>仿真、部署与评估 · kaizack</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css?v=k26r2">
+  <script src="/assets/site.js?v=k26r2" defer></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><div class="wrap nav-shell">
+  <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
+<main id="main"><div class="wrap reader"><details class="shelf" open><summary>全部专题</summary><a href="/library/0/" >00　工程指南</a><a href="/library/1/" >01　控制基础与状态估计</a><a href="/library/2/" >02　运动规划与全身控制</a><a href="/library/3/" >03　强化学习与训练诊断</a><a href="/library/4/" >04　地形感知与足式运动</a><a href="/library/5/" >05　运动模仿与技能组合</a><a href="/library/6/" >06　机械臂与移动操作</a><a href="/library/7/" aria-current=page>07　仿真、部署与评估</a></details><article class="prose"><p class="eyebrow">07 / Isaac Lab · MuJoCo · Sim2Sim</p><h1>仿真、部署与评估</h1><p>怎样定位跨仿真偏差？</p><h2 id="start">先在同一帧比较</h2><p>固定输入和历史缓冲，逐项比较关节顺序、坐标系、归一化、原始动作与目标角。对齐控制周期、延迟和重置规则，排除接口差异。</p><h2 id="check">再观察闭环如何分离</h2><p>从相同起点记录第一处轨迹偏离，分别查看腾空、首次接触与稳定支撑。对比碰撞几何、执行器限制和接触判据。原仿真、跨仿真与实机结果分别报告。</p><p><a class="button" href="/projects/go2/">相关项目与文章 →</a></p></article><aside class="article-toc"><h2>本文目录</h2><nav><a href="#start">先在同一帧比较</a><a href="#check">再观察闭环如何分离</a></nav></aside></div></main><footer class="site-footer"><div class="wrap footer-inner"><span>kaizack · 曾凯</span><span>深圳技术大学 · 机器人工程</span><span>© 2026</span></div></footer></body></html>

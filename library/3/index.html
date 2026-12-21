@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="kai的机器人项目与技术笔记：四足运动控制、STM32实时控制、Unitree G1机械臂与Go2仿真。">
+  <title>强化学习与训练诊断 · kaizack</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css?v=k26r2">
+  <script src="/assets/site.js?v=k26r2" defer></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><div class="wrap nav-shell">
+  <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
+<main id="main"><div class="wrap reader"><details class="shelf" open><summary>全部专题</summary><a href="/library/0/" >00　工程指南</a><a href="/library/1/" >01　控制基础与状态估计</a><a href="/library/2/" >02　运动规划与全身控制</a><a href="/library/3/" aria-current=page>03　强化学习与训练诊断</a><a href="/library/4/" >04　地形感知与足式运动</a><a href="/library/5/" >05　运动模仿与技能组合</a><a href="/library/6/" >06　机械臂与移动操作</a><a href="/library/7/" >07　仿真、部署与评估</a></details><article class="prose"><p class="eyebrow">03 / PPO · 策略蒸馏 · 世界模型</p><h1>强化学习与训练诊断</h1><p>奖励提高后如何检查策略</p><h2 id="start">沿着动作链核对</h2><p>从观测归一化开始，依次检查 Actor 输出、动作缩放、默认关节角和 PD 目标。固定评估地形与初始条件，分开统计到达率、擦碰和速度误差。记录难例实际进入训练批次的比例。</p><h2 id="check">从特权观测走向部署</h2><p>教师在仿真中能读到地形真值，学生只能依赖可部署传感器。采用 DAgger 时，由学生访问状态，再请教师给这些状态标注动作。检查闭环中偏离示范后的恢复能力。</p><h2 id="reading">论文阅读</h2><p>以下是文献方法摘要，实验效果以原文为准。</p><section id="p261012465v1"><h3>SGS · 成功率引导采样</h3><p><strong>增加并行环境仍学不会难地形，下一批应优先练什么？</strong></p><p>按任务配置维护近期成功率，提高中等成功率配置的采样机会，极易和极难配置仍保留探索概率。改变重置采样分布，PPO 损失可保持原样。</p><a href="https://arxiv.org/abs/2610.12465v1" rel="noreferrer">arXiv 原文 ↗</a></section><section id="p261018842v1"><h3>Physical RSI · 改进训练流程的证据</h3><p><strong>自动调参后成功率上升，何时能声称系统学会了改进方法？</strong></p><p>区分更新策略与更新产生、筛选、验证策略的过程。改进过程要使用来自实际交互或物理仿真的反馈，再在后续任务中与固定流程公平比较。</p><a href="https://arxiv.org/abs/2610.18842v1" rel="noreferrer">arXiv 原文 ↗</a></section><section id="p261028480v1"><h3>SuperMimic · 可微动力学与策略训练</h3><p><strong>多段动作能否共用对机器人动力学的学习？</strong></p><p>以仿真状态转移拟合共享模型，用 8 步窗口约束递推误差。更新策略时冻结模型参数，从回放状态展开 32 步，用末端价值补上更远收益，梯度仍穿过动力学回到动作。交替采集数据和校正模型。</p><a href="https://arxiv.org/abs/2610.28480v1" rel="noreferrer">arXiv 原文 ↗</a></section><p><a class="button" href="/blog/go2-evaluation/">相关项目与文章 →</a></p></article><aside class="article-toc"><h2>本文目录</h2><nav><a href="#start">沿着动作链核对</a><a href="#check">从特权观测走向部署</a><a href="#p261012465v1">SGS</a><a href="#p261018842v1">Physical RSI</a><a href="#p261028480v1">SuperMimic</a></nav></aside></div></main><footer class="site-footer"><div class="wrap footer-inner"><span>kaizack · 曾凯</span><span>深圳技术大学 · 机器人工程</span><span>© 2026</span></div></footer></body></html>

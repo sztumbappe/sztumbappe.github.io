@@ -3,56 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d0c">
+  <meta name="theme-color" content="#0b0f14">
   <meta name="description" content="kai的机器人项目与技术笔记：四足运动控制、STM32实时控制、Unitree G1机械臂与Go2仿真。">
-  <title>kaizack —的机器人技术主页</title>
+  <title>Kai · 机器人运动控制与嵌入式开发</title>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/site.css?v=a1f533ad2880a4ce2a5d7da3c9502793f0d8ea3f6b9fa1bbccb9c99594dda414">
-  <script src="/assets/site.js" defer></script>
-</head>
+  <link rel="stylesheet" href="/assets/site.css?v=k26r2">
+  <script src="/assets/site.js?v=k26r2" defer></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
 <body>
 <a class="skip-link" href="#main">跳至正文</a>
 <header class="site-header"><div class="wrap nav-shell">
   <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
-  <nav class="nav-links" id="primary-nav" aria-label="主导航">
-    <a href="#projects">项目</a><a href="#honors">荣誉</a><a href="#timeline">经历</a><a href="#articles">文章</a><a href="#stack">技术栈</a><a href="#contact">联系</a>
-  </nav>
-</div></header>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
 <main id="main">
-  <section class="hero"><div class="wrap hero-inner">
-    <p class="terminal-label">kaizack@robotics:~$ whoami</p>
-    <h1>你好，我是<br><span>Kai</span></h1>
-    <p class="hero-copy">深圳技术大学机器人工程专业在读本科生，主要从事<strong>机器人嵌入式开发与运动控制</strong>。曾参与 ROBOCON 仿生足式机器人开发，所在队伍获全国一等奖。项目经历包括四足机器人 VMC 与腿部雅可比解算、基于 STM32H723 与 FreeRTOS 的三自由度机械臂控制，以及 Unitree G1 双臂运动规划与真机控制，涵盖执行器通信、运动学解算、轨迹规划、安全保护和整机联调。目前也在开展四足和人形机器人强化学习策略的仿真评估与实机落地。</p>
-    <div class="hero-actions"><a class="button button-primary" href="#projects">浏览项目 <span aria-hidden="true">↓</span></a><a class="button" href="/assets/2028%20%E6%B7%B1%E5%9C%B3%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%20%E6%9C%AC%E7%A7%91%20%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%B7%A5%E7%A8%8B%20.pdf?v=fc4528e2a97e" download>下载原始简历 <span aria-hidden="true">↓</span></a></div>
-    <div class="hero-facts"><span>机器人嵌入式</span><span>运动控制</span><span>仿真与评估</span><span>2025 ROBOCON · 全国一等奖</span></div>
-  </div></section>
-
-  <section class="section" id="projects"><div class="wrap">
-    <div class="section-head"><div><p class="eyebrow">01 / selected work</p><h2>项目</h2><p class="section-intro">项目页聚焦我负责的嵌入式控制软件、运动算法与仿真验证工作。</p></div></div>
+  <section class="intro wrap">
+<div class="bio"><p class="eyebrow">ROBOTICS &nbsp; / &nbsp; MOTION CONTROL</p>
+<h1>你好，我是 <em>Kai</em></h1><h2>机器人运动控制与嵌入式开发</h2>
+<p>深圳技术大学 · 机器人工程本科在读</p><p>从 STM32 电机控制到足式机器人强化学习，<br>记录我在仿真和真机调试中解决的问题。</p></div>
+<figure class="reel"><video muted playsinline loop controls preload="metadata" aria-label="项目演示" poster="/assets/g1-locomotion-cover.jpg" src="/assets/g1-locomotion-outdoor.mp4"></video>
+<figcaption><div aria-live="polite"><small id="counter">01 / 03</small><a id="caption" href="/projects/g1-locomotion/">G1 真机上楼 · 现场随行保护</a></div><button aria-label="上一个视频">←</button><button aria-label="下一个视频">→</button></figcaption></figure>
+<div class="actions"><a class="button button-primary" href="#projects">浏览项目 ↓</a><a class="button" href="/library/">技术知识库 →</a>
+<div><a href="https://github.com/sztumbappe">GitHub ↗</a><a href="/assets/2028%20%E6%B7%B1%E5%9C%B3%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%20%E6%9C%AC%E7%A7%91%20%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%B7%A5%E7%A8%8B%20.pdf?v=fc4528e2a97e" download>下载简历 ↓</a><a href="#contact">联系我</a></div></div></section>
+<section class="section" id="projects"><div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">01 / selected work</p><h2>精选项目</h2><p class="section-intro">项目页聚焦我负责的嵌入式控制软件、运动算法与仿真验证工作。</p></div></div>
     <div class="project-grid">
-      <article class="project-card"><a class="project-media" href="/projects/g1-locomotion/?v=stair-heights-10-15" aria-label="打开 G1 强化学习行走与视觉上楼项目详情"><img src="/assets/g1-locomotion-cover.jpg" alt="Unitree G1 在室外楼梯场景中上楼" loading="lazy" style="object-fit:contain"></a><div class="project-body"><div class="project-meta"><span>UNITREE G1</span><span>·</span><span>AMP · MUJOCO</span></div><h3>G1 强化学习行走与视觉上楼</h3><p>基于 AMP 训练行走策略并完成导出与仿真验证；复现视觉楼梯策略，接入实时深度数据，开展 10 cm、15 cm 台阶仿真对照和真机上楼调试。</p><div class="project-foot"><a href="/projects/g1-locomotion/?v=stair-heights-10-15">项目详情 →</a><span>训练与部署</span></div></div></article>
+      <article class="project-card"><a class="project-media" href="/projects/g1-locomotion/?v=stair-heights-10-15" aria-label="打开 G1 强化学习行走与视觉上楼项目详情"><img src="/assets/g1-locomotion-sim-a.jpg" alt="G1 在 MuJoCo 中进行 10 cm 台阶仿真" loading="lazy" style="object-fit:contain"></a><div class="project-body"><div class="project-meta"><span>UNITREE G1</span><span>·</span><span>AMP · MUJOCO</span></div><h3>G1 强化学习行走与视觉上楼</h3><p>基于 AMP 训练行走策略并完成导出与仿真验证；复现视觉楼梯策略，接入实时深度数据，开展 10 cm、15 cm 台阶仿真对照和真机上楼调试。</p><div class="project-foot"><a href="/projects/g1-locomotion/?v=stair-heights-10-15">项目详情 →</a><span>AMP 仿真 · 公开策略真机调试</span></div></div></article>
       <article class="project-card">
         <a class="project-media" href="/projects/go2/" aria-label="打开 Go2 越障仿真项目详情"><img src="/assets/go2-stairs-15cm.png" alt="Go2 在 Isaac Lab 仿真中攀越 15 厘米台阶" loading="lazy"></a>
         <div class="project-body"><div class="project-meta"><span>ISAAC LAB</span><span>·</span><span>RSL-RL</span></div><h3>Go2 机器狗越障仿真</h3><p>结合 RSL-RL/PPO 台阶与缺口训练、JEPLO 教师—学生六障碍仿真，分析策略迁移、接触质量和外部辅助边界。</p><div class="project-foot"><a href="/projects/go2/">项目详情 →</a><span>仿真训练</span></div></div>
       </article>
       <article class="project-card">
         <a class="project-media" href="/projects/quadruped/" aria-label="打开仿生足式机器人项目详情"><img class="photo-contain" src="/assets/quadruped-robocon.jpg" alt="ROBOCON 仿生足式机器人实机越过赛场障碍" loading="lazy"></a>
-        <div class="project-body"><div class="project-meta"><span>ROBOCON</span><span>·</span><span>STM32F4</span></div><h3>仿生足式机器人</h3><p>我负责 STM32F4 运动控制固件、VMC 与腿部雅可比解算，并参与步态和整机联调。</p><div class="project-foot"><a href="/projects/quadruped/">项目详情 →</a><span>竞赛项目</span></div></div>
+        <div class="project-body"><div class="project-meta"><span>ROBOCON</span><span>·</span><span>STM32F4</span></div><span class="status">竞赛实机</span><h3>仿生足式机器人</h3><p>我负责 STM32F4 运动控制固件、VMC 与腿部雅可比解算，并参与步态和整机联调。</p><div class="project-foot"><a href="/projects/quadruped/">项目详情 →</a><span>竞赛项目</span></div></div>
       </article>
       <article class="project-card">
         <a class="project-media" href="/projects/arm-1034/" aria-label="打开三自由度机械臂项目详情"><img class="photo-contain" src="/assets/arm-1034-robot.jpg" alt="深圳技术大学 1034 战队 ROBOCON 赛场机器人与取物机械臂" loading="lazy"></a>
-        <div class="project-body"><div class="project-meta"><span>STM32H723</span><span>·</span><span>FREERTOS</span></div><h3>R2 三自由度机械臂</h3><p>我独立完成 STM32H723/FreeRTOS 控制固件，包含 2 ms 主任务、运动学、轨迹规划、FDCAN 通信与任务状态机。</p><div class="project-foot"><a href="/projects/arm-1034/">项目详情 →</a><a href="https://github.com/sztumbappe/1034_26_Arm" target="_blank" rel="noreferrer">GitHub ↗</a></div></div>
+        <div class="project-body"><div class="project-meta"><span>STM32H723</span><span>·</span><span>FREERTOS</span></div><span class="status">嵌入式控制</span><h3>R2 三自由度机械臂</h3><p>我独立完成 STM32H723/FreeRTOS 控制固件，包含 2 ms 主任务、运动学、轨迹规划、FDCAN 通信与任务状态机。</p><div class="project-foot"><a href="/projects/arm-1034/">项目详情 →</a><a href="https://github.com/sztumbappe/1034_26_Arm" target="_blank" rel="noreferrer">GitHub ↗</a></div></div>
       </article>
       <article class="project-card">
         <a class="project-media" href="/projects/g1/" aria-label="打开 G1 机械臂项目详情"><img class="photo-contain" src="/assets/g1-arm.jpg" alt="Unitree G1 人形机器人机械臂与夹持器现场照片" loading="lazy"></a>
-        <div class="project-body"><div class="project-meta"><span>第二届世界人形机器人运动会</span><span>·</span><span>UNITREE G1</span></div><h3>G1 商品抓取与机械臂控制</h3><p>负责机械臂位姿规划、安全检查和真机联调，配合视觉定位和灵巧手完成商品抓取流程联调。</p><div class="project-foot"><a href="/projects/g1/">项目详情 →</a><a href="https://github.com/sztumbappe/1034-G1" target="_blank" rel="noreferrer">GitHub ↗</a></div></div>
+        <div class="project-body"><div class="project-meta"><span>第二届世界人形机器人运动会</span><span>·</span><span>UNITREE G1</span></div><span class="status">真机联调</span><h3>G1 商品抓取与机械臂控制</h3><p>负责机械臂位姿规划、安全检查和真机联调，配合视觉定位和灵巧手完成商品抓取流程联调。</p><div class="project-foot"><a href="/projects/g1/">项目详情 →</a><a href="https://github.com/sztumbappe/1034-G1" target="_blank" rel="noreferrer">GitHub ↗</a></div></div>
       </article>
     </div>
   </div></section>
-
-  <section class="section" id="honors"><div class="wrap">
-    <div class="section-head"><div><p class="eyebrow">02 / honors</p><h2>个人荣誉</h2></div></div>
+<section class="section" id="articles"><div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">02 / field notes</p><h2>技术文章</h2><p class="section-intro">结合机器人控制与学习实践，整理工程方法、实验经验和论文阅读体会。</p></div><a class="button" href="/library/">进入知识库 →</a></div>
+    <div class="article-grid">
+      <article class="article-card"><div class="article-meta">四足 · 训练技巧</div><h3><a href="/blog/go2-evaluation/">四足强化学习训练技巧</a></h3><p>结合 Go2 实验讲解困难地形采样、对称先验、分段续训与能力保留，附对应论文。</p></article>
+      <article class="article-card"><div class="article-meta">四足 · 控制方法论</div><h3><a href="/blog/contact-stop-review/">四足运动控制方法论</a></h3><p>梳理 MPC/WBC、强化学习与混合控制的职责，结合状态估计、感知和执行器理解方法选择，附学习顺序与论文。</p></article>
+      <article class="article-card"><div class="article-meta">机器人 · 工程理解</div><h3><a href="/blog/from-motors-to-tasks/">从电机到任务：我的机器人理解</a></h3><p>从电机、状态与接触出发，串起机器人如何感知环境、规划动作、执行任务并根据反馈继续调整。</p></article>
+    </div>
+  </div></section>
+<section class="section" id="timeline"><div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">03 / timeline</p><h2>经历</h2></div><a href="#honors">个人荣誉 ↓</a></div>
+    <div class="timeline">
+      <div class="timeline-item"><div class="timeline-date">2024.09 — 2028.06</div><div><h3>深圳技术大学 · 机器人工程</h3><p>本科在读，持续参与机器人竞赛、控制开发与仿真实验。</p></div></div>
+      <div class="timeline-item"><div class="timeline-date">2025.01 — 2026.07</div><div><h3>ROBOCON 仿生足式机器人 · 嵌入式主力</h3><p>负责 STM32F4 运动控制状态机、VMC 与腿部雅可比；所在队伍获 2025 年全国大学生机器人大赛一等奖。</p></div></div>
+      <div class="timeline-item"><div class="timeline-date">2025.09 — 2026.08</div><div><h3>ROBOCON “武林至尊”机器人 · 电控组负责人</h3><p>开发 STM32H723 与 FreeRTOS 三自由度机械臂控制，完成取放任务链路。</p></div></div>
+      <div class="timeline-item"><div class="timeline-date">2026.07 — 2026.09</div><div><h3>第二届世界人形机器人运动会 · G1 商品抓取与机械臂控制</h3><p>参与商品抓取系统联调，负责把目标位置与朝向转成机械臂动作，并配合灵巧手完成抓取；开展动作规划、仿真检查和真机调试。</p></div></div>
+      <div class="timeline-item"><div class="timeline-date">2026.04 — 至今</div><div><h3>Go2 机器狗越障仿真 · 阶段总结</h3><p>在仿真中训练机器狗攀爬台阶、跨越连续缺口，通过动作回放和运行数据排查碰撞与运动不稳问题，整理阶段成果及后续改进方向。</p></div></div>
+      <div class="timeline-item"><div class="timeline-date">2026.10 — 至今</div><div><h3>Unitree G1 · 人形机器人运动控制</h3><p>基于 AMP 训练行走策略，完成模型导出与仿真验证；复现视觉楼梯策略，接入深度相机并开展仿真对照和真机上台阶调试。</p></div></div>
+    </div>
+  </div></section>
+<section class="section" id="honors"><div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">04 / honors</p><h2>个人荣誉</h2></div></div>
     <div class="honors-resume-list" aria-label="荣誉与英语能力">
       <p>英语：CET-4，能够阅读英文技术文档</p>
       <p>- 第二十四届全国大学生机器人大赛（ROBOCON）「仿生足式机器人」赛项　全国一等奖 2项</p>
@@ -83,37 +98,14 @@
     </div>
     <a class="honors-resume-link" href="/honors/">查看获奖证书与荣誉详情 →</a>
   </div></section>
-
-  <section class="section" id="timeline"><div class="wrap">
-    <div class="section-head"><div><p class="eyebrow">03 / timeline</p><h2>经历</h2></div></div>
-    <div class="timeline">
-      <div class="timeline-item"><div class="timeline-date">2024.09 — 2028.06</div><div><h3>深圳技术大学 · 机器人工程</h3><p>本科在读，持续参与机器人竞赛、控制开发与仿真实验。</p></div></div>
-      <div class="timeline-item"><div class="timeline-date">2025.01 — 2026.07</div><div><h3>ROBOCON 仿生足式机器人 · 嵌入式主力</h3><p>负责 STM32F4 运动控制状态机、VMC 与腿部雅可比；所在队伍获 2025 年全国大学生机器人大赛一等奖。</p></div></div>
-      <div class="timeline-item"><div class="timeline-date">2025.09 — 2026.08</div><div><h3>ROBOCON “武林至尊”机器人 · 电控组负责人</h3><p>开发 STM32H723 与 FreeRTOS 三自由度机械臂控制，完成取放任务链路。</p></div></div>
-      <div class="timeline-item"><div class="timeline-date">2026.07 — 2026.09</div><div><h3>第二届世界人形机器人运动会 · G1 商品抓取与机械臂控制</h3><p>参与商品抓取系统联调，负责把目标位置与朝向转成机械臂动作，并配合灵巧手完成抓取；开展动作规划、仿真检查和真机调试。</p></div></div>
-      <div class="timeline-item"><div class="timeline-date">2026.04 — 至今</div><div><h3>Go2 机器狗越障仿真 · 阶段总结</h3><p>在仿真中训练机器狗攀爬台阶、跨越连续缺口，通过动作回放和运行数据排查碰撞与运动不稳问题，整理阶段成果及后续改进方向。</p></div></div>
-      <div class="timeline-item"><div class="timeline-date">2026.10 — 至今</div><div><h3>Unitree G1 · 人形机器人运动控制</h3><p>基于 AMP 训练行走策略，完成模型导出与仿真验证；复现视觉楼梯策略，接入深度相机并开展仿真对照和真机上台阶调试。</p></div></div>
-    </div>
-  </div></section>
-
-  <section class="section" id="articles"><div class="wrap">
-    <div class="section-head"><div><p class="eyebrow">04 / field notes</p><h2>技术文章</h2><p class="section-intro">结合机器人控制与学习实践，整理工程方法、实验经验和论文阅读体会。</p></div></div>
-    <div class="article-grid">
-      <article class="article-card"><div class="article-meta">四足 · 训练技巧</div><h3><a href="/blog/go2-evaluation/">四足强化学习训练技巧</a></h3><p>结合 Go2 实验讲解困难地形采样、对称先验、分段续训与能力保留，附对应论文。</p></article>
-      <article class="article-card"><div class="article-meta">四足 · 控制方法论</div><h3><a href="/blog/contact-stop-review/">四足运动控制方法论</a></h3><p>梳理 MPC/WBC、强化学习与混合控制的职责，结合状态估计、感知和执行器理解方法选择，附学习顺序与论文。</p></article>
-      <article class="article-card"><div class="article-meta">机器人 · 工程理解</div><h3><a href="/blog/from-motors-to-tasks/">从电机到任务：我的机器人理解</a></h3><p>从电机、状态与接触出发，串起机器人如何感知环境、规划动作、执行任务并根据反馈继续调整。</p></article>
-    </div>
-  </div></section>
-
-  <section class="section" id="stack"><div class="wrap split">
-    <div><p class="eyebrow">05 / tools & methods</p><h2>技术栈</h2><p class="section-intro">按项目中实际使用的控制、开发和验证工具整理。</p></div>
+<section class="section" id="stack"><div class="wrap split">
+    <div><p class="eyebrow">05 / tools & methods</p><h2>关于我</h2><p class="section-intro">深圳技术大学机器人工程专业在读本科生，主要从事<strong>机器人嵌入式开发与运动控制</strong>。曾参与 ROBOCON 仿生足式机器人开发，所在队伍获全国一等奖。项目经历包括四足机器人 VMC 与腿部雅可比解算、基于 STM32H723 与 FreeRTOS 的三自由度机械臂控制，以及 Unitree G1 双臂运动规划与真机控制，涵盖执行器通信、运动学解算、轨迹规划、安全保护和整机联调。目前也在开展四足和人形机器人强化学习策略的仿真评估与实机落地。</p></div>
     <div>
       <div class="project-meta">EMBEDDED & CONTROL</div><div class="skill-list"><span class="tag">C</span><span class="tag">STM32F4 / H7</span><span class="tag">FreeRTOS</span><span class="tag">CAN / FDCAN</span><span class="tag">PID</span><span class="tag">VMC</span><span class="tag">正逆运动学</span><span class="tag">DLS IK</span><span class="tag">RNEA</span><span class="tag">轨迹规划</span><span class="tag">安全状态机</span></div>
       <div class="project-meta" style="margin-top:1.35rem">ROBOTICS SOFTWARE & SIMULATION</div><div class="skill-list"><span class="tag">Python</span><span class="tag">ROS 2</span><span class="tag">Unitree SDK2</span><span class="tag">CycloneDDS</span><span class="tag">MuJoCo</span><span class="tag">Isaac Sim / Lab</span><span class="tag">RSL-RL</span><span class="tag">Linux</span><span class="tag">Docker</span><span class="tag">Git</span></div>
     </div>
   </div></section>
-
-  <section class="section" id="contact"><div class="wrap">
+<section class="section" id="contact"><div class="wrap">
     <div class="contact-panel"><div><p class="eyebrow">06 / contact</p><h3>联系与简历</h3><p>欢迎围绕机器人嵌入式控制、机械臂与仿真项目交流。</p></div><div class="contact-links"><a href="mailto:3259757251@qq.com">3259757251@qq.com</a><a href="https://github.com/sztumbappe" target="_blank" rel="noreferrer">GitHub ↗</a><a href="/assets/2028%20%E6%B7%B1%E5%9C%B3%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%20%E6%9C%AC%E7%A7%91%20%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%B7%A5%E7%A8%8B%20.pdf?v=fc4528e2a97e" download>下载 PDF 简历 ↓</a></div></div>
   </div></section>
 </main>

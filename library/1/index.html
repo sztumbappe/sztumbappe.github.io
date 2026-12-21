@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="kai的机器人项目与技术笔记：四足运动控制、STM32实时控制、Unitree G1机械臂与Go2仿真。">
+  <title>控制基础与状态估计 · kaizack</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css?v=k26r2">
+  <script src="/assets/site.js?v=k26r2" defer></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><div class="wrap nav-shell">
+  <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
+<main id="main"><div class="wrap reader"><details class="shelf" open><summary>全部专题</summary><a href="/library/0/" >00　工程指南</a><a href="/library/1/" aria-current=page>01　控制基础与状态估计</a><a href="/library/2/" >02　运动规划与全身控制</a><a href="/library/3/" >03　强化学习与训练诊断</a><a href="/library/4/" >04　地形感知与足式运动</a><a href="/library/5/" >05　运动模仿与技能组合</a><a href="/library/6/" >06　机械臂与移动操作</a><a href="/library/7/" >07　仿真、部署与评估</a></details><article class="prose"><p class="eyebrow">01 / 状态估计 · 刚体动力学</p><h1>控制基础与状态估计</h1><p>指令从哪一层开始失真？</p><h2 id="start">拆开一条关节命令</h2><p>位置误差为 0.05 rad，速度误差为 −0.2 rad/s，比例和微分增益分别取 40 和 1，再加 0.6 N·m 前馈。限幅前的指令是 2.4 N·m。把每一项和实测反馈一起记录，就能区分目标变化、跟踪滞后和输出饱和。</p><h2 id="check">接触信号与有效支撑</h2><p>摆腿擦到台阶立面也会触发接触信号。对齐计划支撑相、法向载荷、足端滑移和 IMU 时间戳，再决定这只脚能否作为状态估计的参考。</p><p><a class="button" href="/blog/from-motors-to-tasks/">相关项目与文章 →</a></p></article><aside class="article-toc"><h2>本文目录</h2><nav><a href="#start">拆开一条关节命令</a><a href="#check">接触信号与有效支撑</a></nav></aside></div></main><footer class="site-footer"><div class="wrap footer-inner"><span>kaizack · 曾凯</span><span>深圳技术大学 · 机器人工程</span><span>© 2026</span></div></footer></body></html>
