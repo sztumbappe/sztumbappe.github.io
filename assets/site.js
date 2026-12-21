@@ -112,11 +112,11 @@ fallback.hidden=true;reel.after(fallback)
 function showPoster(){fallback.src=reel.poster;fallback.alt=$('#caption').textContent;reel.hidden=true;fallback.hidden=false}
 reel.addEventListener('error',showPoster)
 if(reel.error)showPoster()
-let i=0
+const firstFilm=reel.src;let i=0
 all('.reel button').forEach((btn,j)=>btn.onclick=()=>{
 i=(i+(j?1:2))%3
 const [film,poster,project,title]=films[i]
-reel.hidden=false;fallback.hidden=true;reel.poster='/assets/'+poster;reel.src='/assets/'+film+'.mp4'
+reel.hidden=false;fallback.hidden=true;reel.poster='/assets/'+poster;reel.src=i===0?firstFilm:'/assets/'+film+'.mp4'
 $('#caption').href='/projects/'+project+'/';$('#caption').textContent=title
 $('#counter').textContent='0'+(i+1)+' / 03';reel.play().catch(()=>{})
 })
