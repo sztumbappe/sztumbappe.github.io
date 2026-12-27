@@ -103,6 +103,7 @@ const search=$('#search')
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(search)search.focus();else location.assign('/library/#search')}})
 const reel=$('.reel video')
 if(reel){
+  reel.src = '/assets/g1-locomotion-home-9s.mp4'
   const caption = $('#caption'), counter = $('#counter')
   const films = [
     [reel.src, reel.poster, caption.href, caption.textContent],
