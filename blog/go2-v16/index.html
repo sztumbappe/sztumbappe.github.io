@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0f14"><meta name="description" content="Go2 V16 工程复盘。结合 MuJoCo 分岔回放与实验数据，分析减速补测、支撑面重拟合和控制时延。"><title>看不清出口时，Go2 为什么要慢半步？ · kaizack</title><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v=k26r2"><script src="/assets/site.js?v=k26r2" defer></script><script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<body><a class="skip-link" href="#main">跳至正文</a><header class="site-header"><div class="wrap nav-shell">
+  <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
+<main id="main"><header class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="/">首页</a> / <a href="/library/">知识库</a> / 四足运动控制</div><p class="eyebrow">FIELD NOTES · GO2 V16</p><h1>看不清出口时，Go2 为什么要慢半步？</h1><div class="page-meta"><a href="/projects/go2/">项目详情 →</a><a href="/projects/go2/#analysis">交互式回放 →</a></div></div></header>
+<div class="detail-content"><div class="wrap detail-grid"><article class="prose">
+<p class="intro">回放第一处分岔时，我发现一个容易被视频掩盖的问题。Go2 走完了全程，也在末平台站稳了。但在决定向右迈步的那一刻，它还没看清出口。</p>
+<figure style="margin:1.6rem 0"><img style="border-radius:12px;width:100%" src="/projects/go2/media/dual.jpg" alt="同一个时刻的 V15 和 V16 分岔画面"><figcaption style="color:var(--muted);font-size:.88rem;margin:.55rem 0">仿真 6.50 秒，左侧 V15，右侧 V16。两版从同一起点出发。　<a href="/projects/go2/#analysis">看同步对照 →</a></figcaption></figure>
+<h2 id="context">先判断哪一排信息会改变决定</h2><p>在早期测试里，我让前两排支撑面保持不变，只交换第三排两根外桩的高度。只看前两排，两个场景就像同一道题，可是出口已经变了。V15 的配对短路线对照中，前两排方案通过 6/24。加入第三排后，几何方案和学习评分方案都通过 24/24。</p>
+<p>这个结果改变了我的排查顺序。我先检查决定落脚时到底收到了哪些测量，再检查评分器怎么选。评分器再复杂，也无法从完全相同的前两排输入里辨别后排哪一侧更低。</p>
+<h2 id="wait">第一次缺测，给传感器留出时间</h2>
+<p>在主片路线 860003，V15 到 6.70 秒便选了右侧。再过 0.20 秒，才有足够准确的所选支点记录。机器人走过去了，却无法用这段记录证明它事先看清了三排。</p>
+<p>我在 V16 里增加了一个判断。按当前速度继续走，接下来 200 ms 内，三排信息能补齐吗？预测只提供预警，参考时序还要结合入口距离、最近的收包记录和摆脚目标是否锁定来决定。</p>
+<blockquote>从 6.10 秒开始，V16 把原本 60 个周期的运动参考平滑延展到 80 个周期。传感器继续按原来的频率工作，机器人多出了 0.40 秒。</blockquote>
+<p>6.50 到 6.90 秒，平均前向速度从同一时段 V15 的 1.006 m/s 降到 0.541 m/s。到 7.10 秒，系统收到了触发后新采集的 7 帧深度和 45 帧雷达。确认出口后选择左侧，约 126 ms 后开始摆脚，7.405 秒第一次有效承重。</p>
+<p>这段改动用到了监督学习。远区预测、近区几何对照和加入收包历史的近区模型合计做了 500 次参数更新。底层 PPO 和三排评分器保持冻结。20 个近区历史观测中，多看 400 ms 的收包记录只多识别出 1 个持续缺测样本，误报仍有 6 个。单凭网络分数还不足以决定下一步。</p>
+<h2 id="refit">第二次缺测，传感器其实已经看到了</h2>
+<p>在另一条路线 859003，两个孤立的低回波让过滤器连同 220 个主簇点一起丢掉了出口中桩。继续等新帧也可能重复同一个错误。</p>
+<p>我改用已有 8 帧深度里的主簇重拟合顶面，再核对左右外桩、多帧一致性和两条路线的可达性。6.70 秒做出了向左的决定，无需延长步时。不过全排几何达到 3 cm 一致性是在 6.90 秒，晚于 6.83 秒的摆脚，早于 7.005 秒的首次承重。</p>
+<p>所以我把“决定方向”“全排几何核对完成”和“首次承重”分开记录。36 处分岔都在摆脚前决定方向，其中 34 处也在摆脚前完成了全排几何核对。</p>
+<h2 id="latency">给仿真时钟之外的计算也计时</h2>
+<p>在主片中，7.10 秒那次决策实际花了 90.84 ms 主机时间。126 ms 的摆脚余量按仿真时钟计算。由于回放没有把主机耗时注入执行，拿两个时间直接相减无法得到真机的安全余量。</p>
+<p>我分别统计了常规控制和重规划周期。在 2,170 个周期里，120 次超过 20 ms，其中 109 次发生在重规划。我的下一个问题是，远处一块支撑面有轻微变化时，哪些计算可以延后，又有哪些必须赶在下一次触地前完成？</p>
+<p>把远端小更新合并后，主片场景的 P95 降到了 18.39 ms，但独立新路线从 3/4 降到 2/4。一次新增失败先出现右前小腿关节超限，随后才发生非足接触和摔倒。我保留了默认控制版本，把这些失败留作下一轮回归用例。</p>
+<div class="page-meta"><a href="/projects/go2/#analysis" class="button">回到交互回放 →</a><a href="/projects/go2/#research">论文与验证记录 ↗</a></div>
+</article><aside class="article-toc"><h2>文章目录</h2><nav><a href="#context">先判断哪一排信息会改变决定</a><a href="#wait">第一次缺测，给传感器留出时间</a><a href="#refit">第二次缺测，传感器其实已经看到了</a><a href="#latency">给仿真时钟之外的计算也计时</a></nav></aside></div></div></main>
+<footer class="site-footer"><div class="wrap footer-inner"><span><a href="/">← 返回 kaizack</a></span><span>四足 · 工程复盘</span><span>© 2026</span></div></footer></body></html>
