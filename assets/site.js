@@ -229,6 +229,16 @@ all('pre').forEach(pre=>{const btn=document.createElement('button');btn.classNam
 })()
 
 ;(() => {
+  const honors = document.querySelector('#main > #honors');
+  const timeline = document.querySelector('#main > #timeline');
+  const articles = document.querySelector('#main > #articles');
+  if (honors && timeline && articles) {
+    timeline.before(honors);
+    timeline.after(articles);
+    honors.querySelector('.eyebrow').textContent = '02 / honors';
+    articles.querySelector('.eyebrow').textContent = '04 / field notes';
+    timeline.querySelector('a[href="#honors"]').textContent = '个人荣誉 ↑';
+  }
   const grid = document.querySelector('#articles .article-grid, .library #browse .article-grid');
   if (!grid) return;
   if (!grid.querySelector('a[href="/blog/go2-v16/"]')) {
