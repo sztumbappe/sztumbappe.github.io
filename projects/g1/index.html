@@ -1,20 +1,55 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0f14"><meta name="description" content="第二届世界人形机器人运动会商品抓取场景中的 Unitree G1 机械臂位姿规划、轨迹检查、离线仿真和真机控制。"><title>G1 商品抓取与机械臂控制 · kaizack</title><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v=k26r2"><script src="/assets/site.js?v=k26r2" defer></script><script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0f14"><meta name="description" content="第二届世界人形机器人运动会商品抓取场景中的 Unitree G1 机械臂位姿规划、轨迹检查、离线仿真和真机控制。"><title>G1 商品抓取与机械臂控制 · kaizack</title><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v=k26r2"><script src="/assets/site.js?v=k26r2" defer></script><script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script>
+<style>
+  .prose > #grasp { margin-top: 0; }
+  .g1-demos { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: 1rem; margin: 1rem 0 1.5rem; }
+  .g1-demos .video-card { border-radius: .75rem; }
+  .g1-demos .g1-hand { grid-row: 1 / 3; }
+  .g1-demos video, .g1-demos img { width: 100%; height: auto; }
+  .g1-demos .media-button { display: block; border-radius: .28rem; }
+  .g1-demos h3 { font-size: 1rem; line-height: 1.5; margin: .65rem .2rem .1rem; }
+  .g1-demos p { margin-top: .25rem; font-size: .875rem; line-height: 1.65; }
+  @media (max-width: 980px) {
+    .g1-demos { grid-template-columns: minmax(0, 1fr); }
+    .g1-demos .g1-hand { grid-row: auto; width: min(100%, 23rem, 42svh); justify-self: center; }
+  }
+</style>
+</head>
 <body><a class="skip-link" href="#main">跳至正文</a><header class="site-header"><div class="wrap nav-shell">
   <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
   <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
 <main id="main"><header class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="/">首页</a> / 项目 / 第二届世界人形机器人运动会</div><p class="eyebrow">UNITREE G1 · OBJECT PICKING · ARM CONTROL</p><h1>G1 商品抓取与机械臂控制</h1><p class="lede">面向第二届世界人形机器人运动会的商品抓取场景，负责 G1 机械臂位姿控制与抓取联调，把视觉定位结果接入经过检查、仿真和真机执行的机械臂动作。</p><div class="page-meta"><span>2026.07 — 至今</span><span>Unitree SDK2</span><span>CycloneDDS</span></div></div></header>
 <div class="detail-content"><div class="wrap detail-grid"><article class="prose">
-  <figure><button class="media-button" type="button" data-lightbox aria-label="放大查看 G1 商品抓取现场"><img class="detail-image" src="/assets/g1-arm.jpg" alt="第二届世界人形机器人运动会商品抓取场景中，Unitree G1 机械臂伸向货架上的商品"></button><figcaption>商品抓取系统链路：G1 深度相机识别商品种类并定位目标；上游感知将目标信息交给机械臂控制，再配合灵巧手完成抓取。</figcaption></figure>
-  <p>在这条链路中，我负责机械臂控制与抓取联调。上游相机定位商品后，控制接口接收 <code>torso_link</code> 坐标系下的目标 XYZ 或完整位姿，再将目标转换为经过检查的关节动作，并配合灵巧手完成抓取流程联调。</p>
+  <h2 id="grasp">灵巧手控制与抓取联调</h2>
+  <div class="g1-demos">
+    <div class="video-card g1-hand">
+      <video controls muted playsinline loop preload="metadata" data-autoplay-visible width="720" height="1280" poster="media/g1-hand-control.jpg" aria-label="灵巧手台架测试，手指张开、屈曲合拢后再次张开">
+        <source src="media/g1-hand-control.mp4" type="video/mp4">浏览器不支持 MP4 视频。
+      </video>
+      <h3>灵巧手控制 · 台架测试</h3>
+      <p>手指先向外张开，再分步屈曲、合拢，短暂停留后重新张开。</p>
+    </div>
+    <div class="video-card">
+      <button class="media-button" type="button" data-lightbox aria-label="放大查看 G1 商品抓取现场">
+        <img src="/assets/g1-arm.jpg" width="2275" height="1279" alt="第二届世界人形机器人运动会商品抓取场景中，Unitree G1 机械臂伸向货架上的商品">
+      </button>
+      <h3>货架商品抓取 · 实机联调</h3>
+    </div>
+    <div class="video-card">
+      <video controls muted playsinline preload="none" data-autoplay-visible width="1280" height="720" poster="/assets/g1-arm-demo-poster.jpg" aria-label="G1 离线仿真动作回放">
+        <source src="/assets/g1-arm-demo.mp4" type="video/mp4">浏览器不支持 MP4 视频。
+      </video>
+      <h3>机械臂动作回放 · 离线仿真</h3>
+    </div>
+  </div>
+  <p>在货架抓取任务中，视觉模块根据 G1 深度相机的数据识别商品并定位。我负责机械臂控制与抓取联调，将 <code>torso_link</code> 坐标系下的目标 XYZ 或完整位姿转换为关节轨迹，让手腕到达抓取位置，再配合灵巧手完成抓取。</p>
   <p>项目核心是面向宇树 G1 的绝对 6D 坐标控制：给出目标 XYZ 或完整位姿，程序连接 IK、轨迹审批、仿真验证、真机执行和结果留档，实现从“目标坐标”到“可审计机器人动作”的工程链路。</p>
   <h2 id="offline">规划与离线验证</h2><ul><li>离线工具对多个 IK 分支进行求解比较，生成腕部运动计划。</li><li>检查关节限位、目标可达性，并对整条轨迹进行自碰撞审批。</li><li>使用 MuJoCo 对计划做动力学验证和动作回放；该流程用于离线检查。</li><li>以同一运动计划连接审批、仿真和执行记录；位置与姿态审批阈值是规划条件，不代表实机末端测量精度。</li></ul>
   <h2 id="online">当前在线执行流程</h2><p>当前真机快速链路只以当前姿态和上一次成功姿态作为 IK 初值；两次都失败时拒绝目标。在线流程不自动运行完整 MuJoCo 集成仿真。正式任务需要通过状态检查和安全门禁，并由现场操作者输入 <code>RUN</code>。</p>
   <h2 id="execution">轨迹接管与真机执行</h2><p>通过当前在线检查后，程序读取新鲜的 LowState，生成并审批本次目标计划。进入真机动作前先平滑接管，再通过 Unitree SDK2 与 CycloneDDS 发送手臂命令，并在结束时校验运行结果、写入留档。每次动作都要经过现场状态检查与操作者确认。</p>
-  <div class="video-grid"><div class="video-card"><video controls muted preload="none" playsinline data-autoplay-visible poster="/assets/g1-arm-demo-poster.jpg" aria-label="G1 离线仿真动作回放"><source src="/assets/g1-arm-demo.mp4" type="video/mp4">浏览器不支持 MP4 视频。</video><h3>G1 动作回放</h3><p>桌面仿真片段。</p></div></div>
   <h2 id="safety">控制边界与抓取配合</h2><p>相机商品定位是机械臂控制的上游输入。视觉侧需要把目标转换到机械臂使用的参考坐标系；控制仓库提供腕部目标规划、关节及碰撞检查和执行能力。灵巧手控制作为独立子系统提供：项目流程中与机械臂配合联调，仓库当前不会由 G1 Reach 自动编排灵巧手抓取。双臂由程序控制，腿部仍由 Unitree Regular Motion Controller 管理。</p>
   <h2 id="repo">仓库与运行材料</h2><p>仓库提供控制、仿真、配置、运行脚本和测试。项目使用 Unitree SDK 与 G1 模型；机械臂控制工作与上游依赖分别说明。</p><p><a class="button button-primary" href="https://github.com/sztumbappe/1034-G1" target="_blank" rel="noreferrer">查看 1034-G1 仓库 ↗</a></p>
   <div class="callout"><strong>验证边界：</strong>MuJoCo 计划验证和真机执行属于不同阶段。规划审批阈值不写作实机末端测量结果。</div>
-</article><aside class="detail-aside"><h2>本页目录</h2><nav><a href="#offline">规划与离线验证</a><a href="#online">当前在线执行流程</a><a href="#execution">轨迹接管与真机执行</a><a href="#safety">控制边界与抓取配合</a><a href="#repo">仓库与运行材料</a></nav></aside></div></div></main>
+</article><aside class="detail-aside"><h2>本页目录</h2><nav><a href="#grasp">灵巧手控制与抓取联调</a><a href="#offline">规划与离线验证</a><a href="#online">当前在线执行流程</a><a href="#execution">轨迹接管与真机执行</a><a href="#safety">控制边界与抓取配合</a><a href="#repo">仓库与运行材料</a></nav></aside></div></div></main>
 <footer class="site-footer"><div class="wrap footer-inner"><span><a href="/">← 返回 kaizack</a></span><span>Unitree G1 · MotionPlan</span><span>© 2026</span></div></footer></body></html>
