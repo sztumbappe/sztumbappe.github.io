@@ -103,25 +103,60 @@ const search=$('#search')
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(search)search.focus();else location.assign('/library/#search')}})
 const reel=$('.reel video')
 if(reel){
-const films=[
-['g1-locomotion-outdoor','g1-locomotion-cover.jpg','g1-locomotion','G1 真机上楼 · 现场随行保护'],
-['go2-stairs-15cm','go2-stairs-15cm.png','go2','Go2 台阶越障 · Isaac Lab 仿真'],
-['quadruped-100m','quadruped-100m-poster.jpg','quadruped','仿生足式机器人 · 赛场实机']]
-const fallback=new Image()
-fallback.hidden=true;reel.after(fallback)
-function showPoster(){fallback.src=reel.poster;fallback.alt=$('#caption').textContent;reel.hidden=true;fallback.hidden=false}
-reel.addEventListener('error',showPoster)
-if(reel.error)showPoster()
-const firstFilm=reel.src;let i=0
-all('.reel button').forEach((btn,j)=>btn.onclick=()=>{
-i=(i+(j?1:2))%3
-const [film,poster,project,title]=films[i]
-reel.hidden=false;fallback.hidden=true;reel.poster='/assets/'+poster;reel.src=i===0?firstFilm:'/assets/'+film+'.mp4'
-$('#caption').href='/projects/'+project+'/';$('#caption').textContent=title
-$('#counter').textContent='0'+(i+1)+' / 03';reel.play().catch(()=>{})
-})
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)reel.play().catch(()=>{})
-new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)reel.pause()}).observe(reel)
+  const caption = $('#caption'), counter = $('#counter')
+  const films = [
+    [reel.src, reel.poster, caption.href, caption.textContent],
+    ['/projects/go2/media/teaser.mp4', '/projects/go2/media/cover.jpg', '/projects/go2/', 'Go2 梅花桩越障 · MuJoCo 仿真'],
+    ['/assets/quadruped-100m.mp4', '/assets/quadruped-100m-poster.jpg', '/projects/quadruped/', '仿生足式机器人 · 赛场实机']
+  ]
+  const fallback = new Image()
+  fallback.hidden = true
+  reel.after(fallback)
+  reel.loop = false
+  let index = 0, visible = true
+  let resume = !matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  function syncPlayback(){
+    if(!visible || document.hidden){
+      if(!reel.paused && !reel.ended){
+        resume = true
+        reel.pause()
+      }
+    } else if(resume && !reel.hidden){
+      resume = false
+      reel.play().catch(()=>{})
+    }
+  }
+  function advance(step){
+    index = (index + step + films.length) % films.length
+    const [src, poster, href, title] = films[index]
+    fallback.hidden = true
+    reel.hidden = false
+    reel.poster = poster
+    reel.src = src
+    caption.href = href
+    caption.textContent = title
+    counter.textContent = [index + 1, films.length].map(n=>String(n).padStart(2,'0')).join(' / ')
+    resume = true
+    syncPlayback()
+  }
+  function showPoster(){
+    fallback.src = reel.poster
+    fallback.alt = caption.textContent
+    reel.hidden = true
+    fallback.hidden = false
+  }
+  reel.addEventListener('error', showPoster)
+  if(reel.error) showPoster()
+  reel.addEventListener('ended', ()=>advance(1))
+  all('.reel button').forEach((btn,j)=>btn.onclick=()=>advance(j ? 1 : -1))
+  document.addEventListener('visibilitychange', syncPlayback)
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      visible = entry.isIntersecting
+      syncPlayback()
+    }).observe($('.reel'))
+  } else syncPlayback()
 }
 let bookmarks={}
 try{bookmarks=JSON.parse(read('saved')||'{}')}catch{}
