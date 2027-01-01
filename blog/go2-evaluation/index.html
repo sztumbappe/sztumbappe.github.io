@@ -42,17 +42,32 @@
   #trace button{padding:7px 2px;font-size:clamp(11px,3vw,13px)}
   #clip .rl-ticks{font-size:20px}
 }
+.rc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:1rem 0 1.3rem}
+.rc-stats span{padding:.7rem;border-left:2px solid var(--line);font-size:.86rem;color:var(--muted)}
+.rc-stats b{display:block;font:600 1.1rem var(--mono);color:var(--text);margin-top:.35rem}
+.rc-scale{height:7px;margin:10px 8px 19px;background:linear-gradient(to right,var(--line) 33.333%,var(--green) 33.333% 66.667%,var(--line) 66.667%);position:relative;border-radius:5px}
+#rc-pointer{position:absolute;top:50%;transform:translate(-50%,-50%);left:14.46%;width:16px;height:16px;border-radius:50%;background:var(--blue);border:2px solid var(--bg)}
+#rc-replay label{font-size:.9rem}
+#rc-replay .rl-readout{font:500 1rem var(--mono)}
+#rc-file:not([hidden]){display:inline-block;margin-top:.45rem}
+@media(max-width:580px){
+ .prose .rc-table th,.prose .rc-table td{font-size:clamp(11px,3.26vw,14px);padding:.5rem .18rem}
+ .rc-stats span{font-size:.72rem;padding:.25rem 0 .25rem .35rem}
+ .rc-stats b{font-size:clamp(.78rem,3.6vw,1rem)}
+ #rc-replay .rl-buttons{display:grid;grid-template-columns:repeat(4,1fr)}
+ #rc-replay .rl-buttons button{padding:7px 0;font-size:.76rem}
+}
 </style></head>
 <body><a class="skip-link" href="#main">跳至正文</a><header class="site-header"><div class="wrap nav-shell">
   <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
   <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
 <main id="main"><header class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="/">首页</a> / <a href="/library/">知识库</a> / 运动控制</div><p class="eyebrow">ROBOT LEARNING · PPO</p>
-<h1>机器人强化学习入门</h1><p class="lede">一条零速指令，为什么没让 Go2 停下来？我从越障回放里拆出一个控制周期，再看 PPO 怎样从一批动作中学习。</p>
-<div class="page-meta"><time datetime="2027-01-02">更新于 2027-01-02</time><a href="/projects/go2/">Go2 越障仿真 →</a><a href="/projects/g1-locomotion/">G1 运动控制 →</a></div></div></header>
+<h1>机器人强化学习入门</h1><p class="lede">一条零速指令，为什么没让 Go2 停下来？从单墙回放看奖励怎么写，再用 RC27 绕桩的一次摔倒，算出 PPO 怎样更新策略。</p>
+<div class="page-meta"><time datetime="2027-01-02">更新于 2027-01-02</time><a href="#ppo">直接看绕桩 PPO 推导 ↓</a><a href="/projects/go2/">Go2 越障仿真 →</a><a href="/projects/g1-locomotion/">G1 运动控制 →</a></div></div></header>
 <div class="detail-content"><div class="wrap detail-grid"><article class="prose">
 <p>写机械臂固件时，我习惯从目标关节角一路查到电机反馈。换成强化学习后，我还得多问一句，<strong>我给机器人打分的方式，和我想让它做的事一致吗？</strong></p>
-<p>强化学习（RL）的基本做法是让机器人反复尝试，用环境给出的反馈改进策略，提高长期回报。</p><p>在这次单墙实验里，我给 Go2 的任务是越过一面 25 cm 高、40 cm 厚的墙，然后在另一侧站稳两秒。下面是一次 12 秒的 Isaac Lab 仿真。先选 3 秒，再拖动下方的时间轴。</p>
+<p>强化学习（RL）的基本做法是让机器人反复尝试，用环境给出的反馈改进策略，提高长期回报。</p><p>在 2026 年 11 月的单墙实验里，我给 Go2 的任务是越过一面 25 cm 高、40 cm 厚的墙，然后在另一侧站稳两秒。下面是一次 12 秒的 Isaac Lab 仿真。先选 3 秒，再拖动下方的时间轴。</p>
 <figure class="rl-panel" id="trace">
   <div class="rl-top"><strong>过墙之后，Go2 又走了多远？</strong><span>Go2 · 单墙仿真</span></div>
   <div class="rl-legend"><span>机身参考点</span><span>全身最后缘</span><span>过墙判定线</span></div>
@@ -101,10 +116,81 @@
 <div class="rl-math">δ<sub>t</sub> = r<sub>t</sub> + γ V(s<sub>t+1</sub>) − V(s<sub>t</sub>)<br>Â<sub>t</sub> = δ<sub>t</sub> + γλ Â<sub>t+1</sub></div>
 <p>第二行是广义优势估计（GAE）的递推形式。它从后往前算，把后几步的误差按距离打折。举个算例，当前误差为 0，下一步优势是 −2。代入这次的 γ = 0.99、λ = 0.95，当前优势就是 −1.881。即使这一步没有撞墙的惩罚，后一步的坏结果也能影响这一步。</p>
 <p>γ 决定未来奖励的折扣，λ 决定后几步的误差能传回多少。λ 越小，估计越依赖 Critic 对下一步的判断。</p><p>上式写的是同一回合内的连续两步。真正终止时，未来价值按零处理。若只因采样窗口已满而停下，仍用最后状态的价值估计接上后续回报。环境重置后，新回合的误差不能接到旧回合上。</p>
-<h2 id="ppo">5. PPO 怎样用同一批动作训练多次？</h2>
-<p>采样时，我保存旧策略给这组动作的对数密度。训练时，把<strong>同一条观测、同一个动作</strong>交给更新中的策略，重新计算密度。新旧密度的比值 ρ 大于 1，就表示当前策略在这个动作附近更倾向于采样。</p>
-<div class="rl-math">ρ = exp(log π<sub>新</sub> − log π<sub>旧</sub>)<br>J = min(ρ Â, clip(ρ, 1 − ε, 1 + ε) Â)</div>
-<p>近端策略优化（PPO）在这里采用裁剪版本，训练时尽量提高这项策略目标。本轮设定 ε = 0.2，clip 会把比值截到 0.8 与 1.2 之间。为什么还要取较小值？试着在下图切换优势的正负，再拖动比值。虚线是直接相乘的结果，实线是这一条样本实际贡献的目标值。</p>
+<h2 id="ppo">5. 用 Go2 绕桩算一遍 PPO</h2>
+<p>2026 年 12 月，我在 MuJoCo 里做 RC27 绕桩。已有的控制器能跟着参考轨迹转弯，我想知道，<strong>保持同一条路线和节奏，能不能让关节转速的峰值低一些？</strong>我把路线留给跟踪控制器，让策略学习每组关节该保留多少上一拍的指令。</p>
+<p>下面用第二轮续训首批数据里的第 11 局。Go2 在第 12 步摔倒，最后三步都拿了 −8 分。为什么第 10 步的优势最负，第二次更新时却不再提供策略梯度？先从第 10 步采到的动作算起。</p>
+<div class="rl-flow">
+<div><b>采样</b><span>24 局</span><small>495 条决策</small></div>
+<div><b>奖励</b><span>第 10 步</span><small>关节峰值 30.69 rad/s</small></div>
+<div><b>估计</b><span>倒推 3 步</span><small>保留原始优势</small></div>
+<div><b>更新</b><span>6 次梯度更新</span><small>核对下一版权重</small></div>
+</div>
+<h3>① 采样时，策略究竟改了哪条指令？</h3>
+<p>每局先跑完前面的接近段，带着实际到达的姿态和速度进入绕桩。跟踪控制器每 20 ms 算一次关节目标。Actor 每 24 个控制周期才决策一次，通常一条样本覆盖 0.48 秒。23 局各有 21 步，第 11 局只有 12 步，所以这一批是 23 × 21 + 12 = 495 条。</p>
+<p>Actor 把 18 维观测映射成 3 个高斯均值。第 10 步的三个均值是 (0.5315, 0.1922, 0.0420)。本批标准差为 0.215，三个分量独立采样。第一维抽到的噪声为 −0.2334，算下来是这样。</p>
+<div class="rl-math">z₁ = 0.5315 − 0.2334 ≈ 0.2981<br>α₁ = 0.145 × tanh(z₁) ≈ 0.0420<br>目标 = 当前跟踪指令 + α₁ ×（上一拍目标 − 当前跟踪指令）</div>
+<p>这组关节保留了上一拍与当前指令之差的约 4.2%。三个系数分别作用于四个关节，合计 12 个。系数为负时会沿变化方向再多走一点，所以它也能放大变化。每拍都重新计算跟踪指令，限制目标角度，再由 PD 控制器输出受限力矩。</p>
+<details class="rl-note"><summary>核对输入、动作和控制周期</summary>
+<p>18 维输入包括进度 1、机身位置误差 3、线速度误差 3、参考线速度 3、参考角速度分量 1、四足接触标记 4、三组关节各自的最大绝对角速度 3。Actor 和 Critic 各自使用一个 32 单元的 tanh 隐藏层，分别输出 3 个均值和 1 个价值。</p>
+<p>第 10 步采样值 z = (0.2981, 0.0696, 0.4439)，变换得到 α = (0.0420, 0.0101, 0.0604)。调节只在中间区间生效，首尾各 24 个控制周期保留原指令。调节时离关节上下限各留 0.015 rad，物理仿真每 5 ms 推进一步。算概率密度时保存并复用的是原始 z。</p></details>
+<h3>② 把一次超速算成奖励</h3>
+<p>我把这一段的指令变化、跟踪偏差和接触都记下来。第 10 步从 3 分起算，扣掉常规代价后还剩 −1.2359 分。拉开差距的是两项额外惩罚。</p>
+<ul>
+<li>关节角速度峰值为 30.6875 rad/s，超过 26 的部分扣 1.7 × (30.6875 − 26) ≈ 7.96875 分。</li>
+<li>最小关节限位余量为 0.0430 rad，低于 0.06 的部分扣约 0.2719 分。</li>
+</ul>
+<div class="rl-math">原始得分 ≈ −1.2359 − 7.96875 − 0.2719 ≈ −9.4766<br>r₁₀ = max(−8, −9.4766) = −8</div>
+<p>这里已经能看到一个调试问题。只看最终奖励，分不清刚触及下限和严重摔倒。我会同时看截断前的各项代价、是否终止和下一步状态。</p>
+<details class="rl-note"><summary>展开完整奖励函数，复算这一步</summary>
+<p>记 [x]₊ = max(0, x)。D₁ 和 D₂ 是关节目标一阶、二阶差分的均方根，F 是记录到的法向接触力峰值（N），ω 是关节绝对角速度峰值（rad/s），e 是机身相对参考位置的平均三维距离（m）。</p>
+<div class="rl-math">B = 3 − 7D₁ − 10D₂ − 0.003F − 0.021ω − 8e<br>P = 1.7[ω − 26]₊ + 16[0.06 − m]₊ + min(3, n) + min(8, 40[e − 0.036]₊) + 6I<br>r = max(−8, B − P)</div>
+<p>m 是最小关节限位余量（rad），n 统计非足部或框架相关的接触记录，连续接触能记多次。摔倒时 I = 1，其余为 0。第 10 步 D₁ = 0.180359，D₂ = 0.171056，F = 155.0011，ω = 30.687498，e = 0.019178，m = 0.043007，n 和 I 都是 0。显示值有四舍五入。</p></details>
+<h3>③ 三步同分，为什么优势不同？</h3>
+<p>这次绕桩用 γ = 0.93、λ = 0.84，每往前一步，后续优势乘 0.7812。第 12 步摔倒终止，后续价值和优势都取 0。从表格最后一行往上算。</p>
+<table class="data-table rc-table"><caption>第 11 局末三步 · 本表的 A 尚未标准化</caption>
+<thead><tr><th>步</th><th>奖励 r</th><th>价值 V</th><th>误差 δ</th><th>优势 A</th></tr></thead>
+<tbody><tr><td>10</td><td>−8</td><td>0.0870</td><td>−8.0658</td><td>−19.1975</td></tr>
+<tr><td>11</td><td>−8</td><td>0.0228</td><td>−7.8798</td><td>−14.2495</td></tr>
+<tr><td>12</td><td>−8</td><td>0.1537</td><td>−8.1537</td><td>−8.1537</td></tr></tbody></table>
+<div class="rl-math">A₁₂ = −8 − 0.1537 ≈ −8.1537<br>A₁₁ ≈ −7.8798 + 0.7812 × (−8.1537) ≈ −14.2495<br>δ₁₀ ≈ −8 + 0.93 × 0.0228 − 0.0870 ≈ −8.0658<br>A₁₀ ≈ −8.0658 + 0.7812 × (−14.2495) ≈ −19.1975</div>
+<p>第 10 步还要计入后两步的负反馈，所以它的原始优势最负。这说明后面的失败影响了前面的学习信号。要判断摔倒的原因，还得从相同状态换动作做对照。</p>
+<p><strong>接下来分两路算。</strong>Critic 的训练目标用原始优势，V₁₀ + A₁₀ ≈ −19.1105。Actor 使用整批 495 条优势的均值 −4.9593 和样本标准差 3.0289，把优势标准化。</p>
+<div class="rl-math">Â₁₀ = (−19.1975 + 4.9593) / (3.0289 + 10⁻⁶) ≈ −4.7008</div>
+<h3>④ 同一条样本，第二次更新还有用吗？</h3>
+<p>第一次更新前，新旧策略相同，密度比 ρ 约为 1。做完一次梯度更新，把第 10 步<strong>同一条观测、同一个 z</strong>交给新策略，三个均值变成 (0.5617, 0.2272, 0.0102)。把三个分量的高斯对数密度相加，就能比较新旧策略对这个动作的偏好。</p>
+<div class="rl-math">ℓ = −Σᵢ [(zᵢ − μᵢ)² / (2σ²) + ln(σ√(2π))]<br>ρ = exp(ℓ新 − ℓ旧)<br>≈ exp(−1.2005 + 0.6446) ≈ 0.5735</div>
+<p>近端策略优化（PPO）取下面两项里较小的一个作为这条样本的策略目标。训练时对整批目标求平均，再取负号作为 Actor 损失。</p>
+<div class="rl-math">J = min(ρ Â, clip(ρ, 0.8, 1.2) Â)<br>J₁₀ ≈ min(−2.6960, −3.7606) = −3.7606</div>
+<p>第 10 步的优势为负，密度比已低于 0.8。第二次更新时，这条样本的策略梯度为零。再看第 9 步，同样是负优势，密度比却升到 1.2812，策略更容易选到这个表现差的动作。此时取较小值会保留惩罚，梯度仍然有效。</p>
+<figure class="rl-panel" id="rc-replay">
+<div class="rl-top"><strong>复算这次摔倒前的决策</strong><span>RC27 · 第 11 局</span></div>
+<div class="rl-buttons" aria-label="切换采样步"><button type="button" data-decision="9">第 9 步</button><button type="button" data-decision="10" aria-pressed="true">第 10 步</button><button type="button" data-decision="11">第 11 步</button><button type="button" data-decision="12">第 12 步</button></div>
+<div class="rc-stats"><span>奖励 r<b id="rc-r">−8.0000</b></span><span>原始优势 A<b id="rc-a">−19.1975</b></span><span>标准化 Â<b id="rc-n">−4.7008</b></span></div>
+<label for="rc-update">第 <strong id="rc-j">2</strong> 次更新前</label>
+<input id="rc-update" type="range" min="1" max="6" step="1" value="2">
+<div class="rc-scale" aria-hidden="true"><i id="rc-pointer"></i></div>
+<div class="rl-readout"><strong id="rc-ratio">ρ = 0.5735</strong><span id="rc-val">J = −3.7606</span></div>
+<p id="rc-explain" aria-live="polite">负优势，密度比低于 0.8。裁剪生效，这条样本不再推动策略继续降低密度。</p>
+<figcaption>绿带为 0.8 至 1.2，圆点是实际密度比。拖动滑块查看同一批样本的六次更新。裁剪后其他样本仍会改变共享参数，所以圆点还能继续移动。<br><a id="rc-file" href="/blog/go2-evaluation/go2-rc27-episode-11.csv" download="go2-rc27-episode-11.csv">下载本局 12 步数据（CSV）↓</a></figcaption>
+</figure>
+
+<h3>⑤ 从损失追到一个真实参数</h3>
+<p>回到第一次更新。标准化后整批优势均值接近 0，因此初始策略损失也接近 0。<strong>损失接近零，怎么还能学？</strong>看 Actor 第一个输出的偏置 b。每条样本的梯度还要乘它采到的动作偏离均值的程度。</p>
+<div class="rl-math">ρ ≈ 1 时，第 10 步对损失梯度的贡献<br>≈ −Â₁₀ × (z₁ − μ₁) / (495 × σ²)<br>≈ 4.7008 × (−0.2334) / (495 × 0.215²)<br>≈ −0.04795</div>
+<p>把 495 条贡献加起来，得到 −0.22925。Actor 的梯度范数为 0.71861，未触发上限 1。这个优化器刚初始化，Adam 第一步经偏差修正后，b 从 0.019582 增加到 0.021982。第一维均值随之受到向上的推动，这次采到的 0.2981 离它更远了。</p>
+<details class="rl-note"><summary>核对 Adam、Critic 和整批更新</summary>
+<p>第一次更新时，令 g = −0.22925，Adam 的一阶和二阶矩经偏差修正分别为 g 与 g²。于是 b′ = b − 0.0024 × g / (|g| + ε)，其中 ε 是优化器的数值稳定项。</p>
+<p>这轮训练从前一轮第 65 次更新的 Actor 起步，重新初始化 Critic 和优化器。每局单独倒推 GAE，训练脚本把该段末尾的后续价值置零。Actor 学习率为 0.0024，Critic 为 0.006。总损失为 −mean(J) + 0.2 × mean((V新 − 目标)²)。旧对数密度、优势和价值目标在整批更新期间保持不变。</p>
+<p>每批最多更新 6 次。每次用本次前向计算的 mean(ρ − 1 − ln ρ) 估计策略变化，完成这一步后若超过 0.019 就停止复用。本批执行了 6 次，第六次前向的策略损失为 −0.02309，价值损失为 28.50542。</p></details>
+<p>我用原始随机种子、仿真和初始权重复算了这批数据。六次更新后，b = 0.020537。两层网络的权重和偏置四个数组与下一份 Actor 存档逐值一致。</p>
+<h3>⑥ 关掉 PPO 调节，再跑同一条路线</h3>
+<p>复算验证了更新过程。要判断调节有没有用，我在固定地图上用同一组 96 个起点跑完整赛道，保持参考轨迹和执行步数一致。这里启用的是第二轮第 8 次更新的权重，和上面演算的首批权重分开看。</p>
+<table class="data-table"><caption>MuJoCo 全程对照 · 第一组 96 个配对起点</caption><thead><tr><th>指标</th><th>关闭调节</th><th>启用调节</th></tr></thead>
+<tbody><tr><td>全程通过</td><td>96 / 96</td><td>96 / 96</td></tr><tr><td>全程用时中位数</td><td>45.66 s</td><td>45.66 s</td></tr><tr><td>绕桩段关节角速度峰值</td><td>29.84 rad/s</td><td>25.71 rad/s</td></tr></tbody></table>
+<p>这组实验里，绕桩段所有试次中最高的关节角速度降低了约 13.9%，全程用时中位数没变。换一组 96 个起点复验，两个峰值保留两位小数仍相同。这个结果只适用于已知地图和这组起点扰动，实机表现还要单独验证。</p>
+<blockquote>如果你也在给已有控制器加学习模块，先留一个能把调节量归零的开关。固定路线、起点和控制周期，再比较任务完成情况与关节负担。这样才能把路线改变带来的收益和策略调节的作用分开。</blockquote>
+<h3>自己试一试，什么时候裁剪会生效？</h3>
+<p>把上面的优势简化成 +1 或 −1，拖动密度比。重点观察负优势下 0.8 左侧和 1.2 右侧的区别。PPO 裁剪作用于策略目标，关节角和力矩仍要在控制侧限制。</p>
 <figure class="rl-panel" id="clip">
   <div class="rl-top"><strong>PPO 裁剪如何改变目标值</strong><span>示例 · ε = 0.2</span></div>
   <div class="rl-buttons" aria-label="选择示例优势"><button type="button" data-adv="1" aria-pressed="true">正优势 +1</button><button type="button" data-adv="-1" aria-pressed="false">负优势 −1</button></div>
@@ -127,17 +213,17 @@
   <figcaption>横轴为密度比，纵轴为单个样本的策略目标。两条线重合时，裁剪没有改变目标值。数值用于演算。</figcaption>
 </figure>
 
-<p>优势为正时，ρ 超过 1.2，继续提高密度不再给这个样本增加收益。优势为负时，ρ 低于 0.8，继续降低密度也不再增加收益。往不利的方向走，原来的惩罚仍然保留。<strong>裁剪作用于优化目标，关节角和力矩要在控制侧另行限制。</strong>更新后的比值也可能超出这个区间。</p>
-<h3>对应到我这轮单墙训练</h3>
+<details class="rl-note"><summary>对照前文的单墙任务，采样和更新有什么不同？</summary>
 <ol>
 <li><strong>采集。</strong>2,304 个并行环境各走 24 步，每批共 55,296 个环境步。按 20 ms 的周期，一个环境只贡献了 0.48 秒的交互，可能才走到墙前。</li>
 <li><strong>估计。</strong>Critic 给出价值估计，结合奖励倒推 GAE。保留这批样本的旧对数密度和优势，供后面的多轮更新复用。</li>
 <li><strong>更新。</strong>我用的强化学习库 RSL-RL 把这批数据分成 4 个小批次，重复训练 5 轮。Actor 使用裁剪目标，Critic 拟合回报目标，再加入鼓励探索的熵项。之后重新采样。</li>
 </ol>
 <p>我沿用了已有的 Actor 和 Critic 权重，改变奖励后重建优化器，新增 25 轮采样与更新。这里的 25 轮是续训量。前后两次回放还不足以把越障变化单独归因于净空奖励。</p>
+</details>
 <details class="rl-note"><summary>读大模型强化学习时看到的 GRPO 和 KL，和这里有什么关系？</summary>
 <p>生成文本时，动作可以是选下一个词元。对同一题采样多份答案，GRPO 可以用组内相对得分估计优势，省去独立的价值网络。机器人在不同姿态、不同地形上采到的轨迹难度不同，直接把并行环境的分数放在一起比较，会混入起点差异。</p>
-<p>还要分清两个参照。PPO 比值里的旧策略负责采集当前批次，下一批会更换。语言模型训练中也常用 KL 散度约束当前策略与固定参考模型的差异。我这次 Go2 训练用的是带 Critic 和 GAE 的 PPO，采用固定学习率，没有加固定参考模型的 KL 惩罚，也没有使用 GRPO。</p></details>
+<p>还要分清两个参照。PPO 比值里的旧策略负责采集当前批次，下一批会更换。语言模型训练中也常用 KL 散度约束当前策略与固定参考模型的差异。RC27 绕桩用的是带 Critic 和 GAE 的 PPO，采用固定学习率，没有加固定参考模型的 KL 惩罚，也没有使用 GRPO。</p></details>
 <h2 id="curriculum">6. 如果策略很少看到难题</h2>
 <p>另一次 Go2 训练里，我在场景中放了不同高度的台阶和连续五个缺口。配置里有最难的等级，但我按实际采样步数统计，原课程下五缺口的 9 级样本数是 <strong>0</strong>。在这样一批数据里，PPO 再多算几轮，也学不到该等级特有的落脚经验。</p>
 <p>我让两组从同一检查点恢复策略、优化器和课程进度，各在 2,048 个环境中训练 100 轮。只调整两种台阶和五缺口的起始难度。混合组保留 40% 原课程，其余按 40%、10%、10% 分到 4–6 级、7–8 级和 9 级。</p>
@@ -180,5 +266,5 @@
 </ul>
 <p><a href="/blog/contact-stop-review/">继续阅读《四足运动控制方法论》 →</a></p>
 
-</article><aside class="article-toc"><h2>文章目录</h2><nav><a href="#protocol">01　观测与关节动作</a><a href="#reward">02　奖励与回报</a><a href="#gradient">03　策略梯度</a><a href="#advantage">04　价值与优势估计</a><a href="#ppo">05　PPO 裁剪与更新</a><a href="#curriculum">06　Go2 训练对照</a><a href="#g1">07　G1 训练与部署</a><a href="#references">延伸阅读</a></nav></aside></div></div></main>
-<footer class="site-footer"><div class="wrap footer-inner"><span><a href="/">← 返回 kaizack</a></span><span>运动控制 · 强化学习</span><span>© 2027</span></div></footer><script src="/blog/go2-evaluation/figures.js"></script></body></html>
+</article><aside class="article-toc"><h2>文章目录</h2><nav><a href="#protocol">01　观测与关节动作</a><a href="#reward">02　奖励与回报</a><a href="#gradient">03　策略梯度</a><a href="#advantage">04　价值与优势估计</a><a href="#ppo">05　Go2 绕桩与 PPO 推导</a><a href="#curriculum">06　Go2 训练对照</a><a href="#g1">07　G1 训练与部署</a><a href="#references">延伸阅读</a></nav></aside></div></div></main>
+<footer class="site-footer"><div class="wrap footer-inner"><span><a href="/">← 返回 kaizack</a></span><span>运动控制 · 强化学习</span><span>© 2027</span></div></footer><script src="/blog/go2-evaluation/figures.js?v=rc27-1"></script></body></html>
