@@ -159,6 +159,17 @@ if(reel){
     }).observe($('.reel'))
   } else syncPlayback()
 }
+const rlPath='/blog/go2-evaluation/', rlTitle='机器人强化学习入门'
+for(const link of all('a[href="/blog/go2-evaluation/"]')){
+  const card=link.closest('.article-card')
+  if(card){
+    link.textContent=rlTitle
+    card.querySelector('.article-meta').textContent='运动控制 · 强化学习'
+    card.querySelector('p').textContent='Go2 已经过墙，为什么还在往前走？从一次仿真读懂奖励、优势估计和 PPO，再看 G1 的训练与部署。'
+  }else if(link.closest('article.prose') && link.textContent.includes('四足强化学习训练技巧')){
+    link.textContent=link.textContent.replace('四足强化学习训练技巧',rlTitle)
+  }
+}
 let bookmarks={}
 try{bookmarks=JSON.parse(read('saved')||'{}')}catch{}
 const path=location.pathname
@@ -167,9 +178,9 @@ if(!/^\/(library|blog|projects)\/[a-z0-9-]+\/$/.test(url))return
 const a=document.createElement('a');a.textContent=title;a.href=url;box.append(a)}
 if(search){
 const fav=$('#favorites')
-for(const [url,name] of Object.entries(bookmarks))add(fav,name,url)
+for(const [url,name] of Object.entries(bookmarks))add(fav,url===rlPath?rlTitle:name,url)
 if(!fav.childElementCount)fav.textContent='阅读专题或文章时，点击「收藏」即可在此查看。'
-try{const [name,url]=JSON.parse(read('last'));add($('#resume'),'继续阅读　'+name+' →',url)}catch{}
+try{const [name,url]=JSON.parse(read('last'));add($('#resume'),'继续阅读　'+(url===rlPath?rlTitle:name)+' →',url)}catch{}
 const go2Reading=[
   [
     "看不清出口时，Go2 为什么要慢半步？",
@@ -188,7 +199,7 @@ const box=$('#results'),q=search.value.toLowerCase().trim()
 $('#browse').hidden=!!q;box.replaceChildren();if(!q)return
 try{
 if (!data) {
-  const records=await fetch('/library/search.json').then(r=>r.json())
+  const records=await fetch('/library/search.json?v=rl-intro-1').then(r=>r.json())
   data=[...go2Reading, ...records]
 }
 if(search.value.toLowerCase().trim()!==q)return

@@ -1,52 +1,184 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0f14"><meta name="description" content="我的 Go2 训练经验：困难地形曝光、课程采样、对称先验、单因素短训与能力保留，附方法对应论文。"><title>四足强化学习训练技巧 · kaizack</title><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v=k26r2"><script src="/assets/site.js?v=k26r2" defer></script><script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0f14"><meta name="description" content="Go2 已经过墙，为什么还在往前走？从一次仿真读懂奖励、优势估计和 PPO，再看 G1 的训练与部署。"><title>机器人强化学习入门 · kaizack</title><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v=k26r2"><script src="/assets/site.js?v=k26r2" defer></script><script>try{document.documentElement.dataset.theme=localStorage.getItem("kai-theme")||"dark"}catch{}</script><style>
+.rl-flow,.rl-panel,.rl-note{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.prose .rl-panel{padding:clamp(14px,3vw,24px);margin:1.5rem 0}
+.rl-top,.rl-legend,.rl-readout,.rl-buttons,.rl-related{display:flex;align-items:center;gap:.4rem 1rem;flex-wrap:wrap}
+.rl-top{justify-content:space-between;margin-bottom:.85rem}
+.rl-top span,.rl-legend,.rl-panel small,.rl-flow small{color:var(--muted);font-size:.82rem}
+.rl-stroke,.rl-grid,.rl-guide{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.rl-stroke{stroke-width:3.3}
+.rl-grid{stroke:var(--line);stroke-width:1.4}
+.rl-guide{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 5}
+.rl-ticks{font:18px var(--mono);fill:var(--muted)}
+.rl-legend span:before{content:"";display:inline-block;width:1.05rem;margin-right:.4rem;vertical-align:middle;border-top:3px solid var(--green)}
+.rl-legend span:nth-child(2):before{border-color:var(--blue)}
+.rl-legend .rl-raw:before,.rl-legend span:nth-child(3):before{border-top-style:dashed}
+.rl-legend span:nth-child(3):before{border-color:var(--muted)}
+.rl-panel svg,.rl-panel input{display:block;width:100%;margin:.5rem auto;accent-color:var(--green)}
+.rl-panel input{cursor:pointer;min-height:32px}
+.rl-buttons{gap:6px;margin:.6rem 0}
+.rl-buttons button{font:inherit;font-size:.84rem;border:1px solid var(--line);padding:6px 11px;background:var(--bg);color:var(--text);border-radius:8px;cursor:pointer}
+.rl-buttons button:hover,.rl-buttons button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
+.rl-readout{font-variant-numeric:tabular-nums;font-size:.94rem;margin-bottom:.65rem}
+.rl-readout strong,.rl-flow b,.rl-note summary{color:var(--green)}
+.prose .rl-panel p{margin:.3rem 0 .65rem;font-size:.94rem}
+.prose .rl-panel figcaption{margin:0;padding-top:.7rem;border-top:1px solid var(--line)}
+.rl-flow{display:grid;grid-template-columns:repeat(4,1fr);margin:1.2rem 0;padding:.4rem}
+.rl-flow div{padding:.6rem .5rem;display:grid;gap:2px;font-size:.92rem}
+.rl-flow small{font-size:.78rem}
+.rl-math{background:var(--panel);border-left:2px solid var(--blue);padding:.6rem 1rem;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:1.12rem;line-height:1.8;margin:1rem 0;overflow-wrap:anywhere}
+.rl-note{padding:.8rem 1rem;margin:1rem 0;font-size:.95rem}
+.rl-note summary{cursor:pointer}
+.rl-note[open] summary{margin-bottom:.75rem}
+.prose .rl-note p:last-child{margin-bottom:0}
+.rl-refs{font-size:.96rem}
+.prose .tablewrap .data-table{min-width:0;font-variant-numeric:tabular-nums}
+.data-table caption{color:var(--muted);text-align:left;font-size:.86rem;margin:.5rem 0}
+.prose .data-table td:not(:first-child),.prose .data-table th:not(:first-child){white-space:nowrap;text-align:right}
+@media(max-width:1060px){.rl-flow{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.rl-panel .rl-ticks{font-size:22px}.rl-readout{gap:3px 12px;font-size:.84rem}.rl-top{gap:0}.rl-legend{gap:4px 10px;font-size:.75rem}.rl-math{font-size:1rem;padding:.65rem}.rl-buttons button{font-size:.78rem;padding:.35rem .45rem}.rl-panel svg{margin:.5rem 0}.prose .data-table th,.prose .data-table td{padding:.55rem .28rem}.rl-flow div{font-size:.88rem}}
+@media(max-width:550px){
+  #trace .rl-buttons{display:grid;grid-template-columns:1fr 1.2fr .8fr;gap:4px}
+  #trace button{padding:7px 2px;font-size:clamp(11px,3vw,13px)}
+  #clip .rl-ticks{font-size:20px}
+}
+</style></head>
 <body><a class="skip-link" href="#main">跳至正文</a><header class="site-header"><div class="wrap nav-shell">
   <a class="brand" href="/" aria-label="kaizack 首页"><span class="brand-mark">K</span><span>kaizack<span class="brand-dot">.</span></span></a>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
-  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a><a class="private" href="https://drive.google.com/drive/folders/1DsqmGPjsZ7473PP0Jw3MbUIO83nZzbmL" target="_blank" rel="noreferrer">我的资料 ↗</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
-<main id="main"><header class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="/">首页</a> / 文章 / 四足训练</div><p class="eyebrow">QUADRUPED · TRAINING</p><h1>四足强化学习训练技巧</h1><p class="lede">从 Go2 越障实验整理课程采样、对称先验与分段训练技巧，用固定对照检查进步和代价。</p><div class="page-meta"><time datetime="2026-10-23">更新于 2026-10-23</time><span><a href="/projects/go2/">项目详情 →</a></span></div></div></header>
+  <nav class="nav-links" id="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/#projects">项目</a><a href="/library/">知识库</a><a href="/#timeline">经历</a><a href="/#stack">关于</a></nav><div class="tools"><a href="/library/#search" aria-label="搜索知识库" title="搜索 Ctrl K"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><button id="theme" aria-label="切换主题">☼</button></div></div></header>
+<main id="main"><header class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="/">首页</a> / <a href="/library/">知识库</a> / 运动控制</div><p class="eyebrow">ROBOT LEARNING · PPO</p>
+<h1>机器人强化学习入门</h1><p class="lede">一条零速指令，为什么没让 Go2 停下来？我从越障回放里拆出一个控制周期，再看 PPO 怎样从一批动作中学习。</p>
+<div class="page-meta"><time datetime="2027-01-02">更新于 2027-01-02</time><a href="/projects/go2/">Go2 越障仿真 →</a><a href="/projects/g1-locomotion/">G1 运动控制 →</a></div></div></header>
 <div class="detail-content"><div class="wrap detail-grid"><article class="prose">
-  <p>这篇笔记整理我在 Go2 / Isaac Lab / RSL-RL PPO 越障训练中形成的工作方法：先确认机器人实际看到了什么、执行了什么、遇到了什么地形，再通过短程对照决定是否继续训练。这里的经验来自具体实验，适用条件随结果一起保留。</p>
-  <h2 id="protocol">1. 先把训练问题写成可验证的任务</h2>
-  <p>PPO 通过环境采样与策略更新反复优化行为 <a href="#ref-ppo" aria-label="参考文献 1">[1]</a>。在我的项目里，奖励上升只是训练信号；是否学会越障，还需要独立定义路线完成、接触质量和旧能力门槛。</p>
-  <p>例如，台阶任务要区分“到顶保持”和“完整前向离场”；五缺口任务要检查连续五次跨越及路线完成。更换判据后，旧表格不能直接拼入新结果。评估前记录模型哈希、地形几何、命令、重置条件、种子、回合数和推理方式，才能让一次改动有明确的比较对象。</p>
+<p>写机械臂固件时，我习惯从目标关节角一路查到电机反馈。换成强化学习后，我还得多问一句，<strong>我给机器人打分的方式，和我想让它做的事一致吗？</strong></p>
+<p>强化学习（RL）的基本做法是让机器人反复尝试，用环境给出的反馈改进策略，提高长期回报。</p><p>在这次单墙实验里，我给 Go2 的任务是越过一面 25 cm 高、40 cm 厚的墙，然后在另一侧站稳两秒。下面是一次 12 秒的 Isaac Lab 仿真。先选 3 秒，再拖动下方的时间轴。</p>
+<figure class="rl-panel" id="trace">
+  <div class="rl-top"><strong>过墙之后，Go2 又走了多远？</strong><span>Go2 · 单墙仿真</span></div>
+  <div class="rl-legend"><span>机身参考点</span><span>全身最后缘</span><span>过墙判定线</span></div>
+  <svg viewBox="0 0 620 240" role="img" aria-label="12 秒的仿真位置记录。全身最后缘在 3.19 秒越过 1.08 米判定线，随后机身参考点继续前进约 2.50 米。">
+    <g class="rl-ticks" text-anchor="end"><path class="rl-grid" d="M48 206H600"/><text x="33" y="212">-1</text><path class="rl-grid" d="M48 168H600"/><text x="33" y="174">0</text><path class="rl-grid" d="M48 130H600"/><text x="33" y="136">1</text><path class="rl-grid" d="M48 92H600"/><text x="33" y="98">2</text><path class="rl-grid" d="M48 54H600"/><text x="33" y="60">3</text><path class="rl-grid" d="M48 16H600"/><text x="33" y="22">4</text></g><g class="rl-ticks" text-anchor="middle"><text x="48" y="232">0</text><text x="140" y="232">2</text><text x="232" y="232">4</text><text x="324" y="232">6</text><text x="416" y="232">8</text><text x="508" y="232">10</text><text x="600" y="232">12</text></g><g class="rl-ticks"></g><path class="rl-guide" d="M48 126.96H600"/><polyline class="rl-stroke" points="48.23,179.40 50.53,179.40 52.83,179.40 55.13,179.40 57.43,179.36 59.73,179.25 62.03,179.06 64.33,178.72 66.63,178.30 68.93,177.92 71.23,177.50 73.53,177.01 75.83,176.63 78.13,176.17 80.43,175.68 82.73,175.22 85.03,174.73 87.33,174.19 89.63,173.74 91.93,173.21 94.23,172.64 96.53,171.95 98.83,171.15 101.13,170.13 103.43,169.03 105.73,167.85 108.03,166.40 110.33,164.92 112.63,163.48 114.93,161.96 117.23,160.32 119.53,158.73 121.83,157.17 124.13,155.42 126.43,153.79 128.73,152.19 131.03,150.63 133.33,149.15 135.63,147.75 137.93,146.34 140.23,144.93 142.53,143.64 144.83,142.31 147.13,141.10 149.43,140.07 151.73,139.27 154.03,138.59 156.33,137.90 158.63,137.33 160.93,136.61 163.23,135.78 165.53,134.86 167.83,133.76 170.13,132.55 172.43,131.22 174.73,129.89 177.03,128.48 179.33,126.96 179.56,126.81 181.63,125.29 183.93,123.54 186.23,121.68 188.53,119.70 190.83,117.46 193.13,115.22 194.74,113.62 195.43,112.98 197.73,111.00 200.03,109.48 202.33,108.26 204.63,107.31 206.93,106.59 209.23,105.98 211.53,105.45 213.83,104.96 216.13,104.46 218.43,104.08 220.73,103.67 223.03,103.29 225.33,102.94 227.63,102.56 229.93,102.18 232.23,101.84 234.53,101.46 236.83,101.04 239.13,100.66 241.43,100.28 243.73,99.83 246.03,99.45 248.33,99.03 250.63,98.54 252.93,98.12 255.23,97.66 257.53,97.13 259.83,96.67 262.13,96.18 264.43,95.61 266.73,95.12 269.03,94.62 271.33,94.09 273.63,93.56 275.93,93.06 278.23,92.49 280.53,91.96 282.83,91.47 285.13,90.90 287.43,90.37 289.73,89.91 292.03,89.34 294.33,88.85 296.63,88.39 298.93,87.78 301.23,87.29 303.53,86.79 305.83,86.19 308.13,85.69 310.43,85.24 312.73,84.70 315.03,84.17 317.33,83.72 319.63,83.15 321.93,82.65 324.23,82.20 326.53,81.63 328.83,81.13 331.13,80.68 333.43,80.18 335.73,79.65 338.03,79.19 340.33,78.70 342.63,78.17 344.93,77.67 347.23,77.14 349.53,76.61 351.83,76.12 354.13,75.58 356.43,75.05 358.73,74.56 361.03,73.99 363.33,73.46 365.63,72.96 367.93,72.47 370.23,71.94 372.53,71.44 374.83,70.91 377.13,70.34 379.43,69.81 381.73,69.28 384.03,68.71 386.33,68.17 388.63,67.64 390.93,67.03 393.23,66.50 395.53,65.97 397.83,65.40 400.13,64.87 402.43,64.37 404.73,63.77 407.03,63.27 409.33,62.78 411.63,62.17 413.93,61.68 416.23,61.18 418.53,60.57 420.83,60.08 423.13,59.62 425.43,59.05 427.73,58.56 430.03,58.10 432.33,57.50 434.63,57.00 436.93,56.51 439.23,55.90 441.53,55.37 443.83,54.87 446.13,54.27 448.43,53.73 450.73,53.28 453.03,52.67 455.33,52.14 457.63,51.64 459.93,51.04 462.23,50.50 464.53,49.97 466.83,49.36 469.13,48.83 471.43,48.34 473.73,47.73 476.03,47.20 478.33,46.70 480.63,46.13 482.93,45.60 485.23,45.15 487.53,44.54 489.83,44.01 492.13,43.51 494.43,42.94 496.73,42.41 499.03,41.88 501.33,41.31 503.63,40.74 505.93,40.24 508.23,39.67 510.53,39.10 512.83,38.61 515.13,38.04 517.43,37.51 519.73,37.01 522.03,36.48 524.33,35.95 526.63,35.46 528.93,34.92 531.23,34.35 533.53,33.90 535.83,33.37 538.13,32.83 540.43,32.34 542.73,31.85 545.03,31.28 547.33,30.82 549.63,30.33 551.93,29.76 554.23,29.26 556.53,28.77 558.83,28.20 561.13,27.70 563.43,27.25 565.73,26.68 568.03,26.22 570.33,25.73 572.63,25.12 574.93,24.63 577.23,24.13 579.53,23.56 581.83,23.03 584.13,22.54 586.43,21.93 588.73,21.40 591.03,20.90 593.33,20.29 595.63,19.80 597.93,19.31 600.00,18.77" stroke="var(--green)"/><polyline class="rl-stroke" points="48.23,193.88 50.53,192.51 52.83,192.81 55.13,193.16 57.43,193.23 59.73,193.04 62.03,192.81 64.33,192.24 66.63,192.32 68.93,190.65 71.23,188.82 73.53,190.34 75.83,189.51 78.13,188.22 80.43,189.39 82.73,187.99 85.03,186.51 87.33,187.84 89.63,186.66 91.93,185.10 94.23,186.39 96.53,186.28 98.83,183.77 101.13,183.66 103.43,183.35 105.73,180.96 108.03,180.05 110.33,179.13 112.63,176.06 114.93,175.03 117.23,174.16 119.53,171.15 121.83,169.56 124.13,169.03 126.43,167.13 128.73,164.73 131.03,164.39 133.33,163.93 135.63,160.25 137.93,159.03 140.23,158.16 142.53,156.11 144.83,152.88 147.13,152.80 149.43,153.98 151.73,153.45 154.03,150.98 156.33,150.60 158.63,150.60 160.93,149.34 163.23,148.77 165.53,148.92 167.83,147.02 170.13,145.62 172.43,144.78 174.73,143.83 177.03,140.91 179.33,142.69 179.56,143.11 181.63,143.41 183.93,138.63 186.23,136.27 188.53,136.73 190.83,132.24 193.13,129.01 194.74,126.88 195.43,126.58 197.73,125.52 200.03,124.15 202.33,121.87 204.63,119.21 206.93,119.06 209.23,118.83 211.53,118.41 213.83,117.95 216.13,118.49 218.43,117.38 220.73,115.33 223.03,116.51 225.33,115.45 227.63,114.76 229.93,116.40 232.23,115.48 234.53,113.24 236.83,114.50 239.13,113.77 241.43,112.33 243.73,113.77 246.03,113.43 248.33,111.19 250.63,111.61 252.93,111.19 255.23,109.56 257.53,110.96 259.83,110.51 262.13,108.07 264.43,108.49 266.73,108.30 269.03,106.63 271.33,107.88 273.63,107.62 275.93,105.15 278.23,105.41 280.53,105.30 282.83,103.10 285.13,104.39 287.43,104.58 289.73,102.22 292.03,102.11 294.33,102.45 296.63,100.13 298.93,101.12 301.23,101.50 303.53,99.22 305.83,98.73 308.13,99.41 310.43,97.13 312.73,97.81 315.03,98.54 317.33,96.60 319.63,95.31 321.93,96.26 324.23,94.28 326.53,94.43 328.83,95.46 331.13,93.79 333.43,92.08 335.73,93.18 338.03,91.70 340.33,91.24 342.63,92.30 344.93,90.78 347.23,88.85 349.53,90.18 351.83,88.77 354.13,88.05 356.43,89.23 358.73,87.90 361.03,85.46 363.33,86.87 365.63,85.77 367.93,84.67 370.23,86.03 372.53,85.05 374.83,82.58 377.13,83.60 379.43,82.69 381.73,81.40 384.03,82.69 386.33,81.85 388.63,79.31 390.93,80.30 393.23,79.42 395.53,77.90 397.83,79.42 400.13,78.78 402.43,76.19 404.73,77.03 407.03,76.65 409.33,74.56 411.63,75.89 413.93,75.62 416.23,73.19 418.53,73.57 420.83,73.57 423.13,71.59 425.43,72.73 427.73,72.77 430.03,70.38 432.33,70.15 434.63,70.42 436.93,68.14 439.23,69.35 441.53,69.43 443.83,67.07 446.13,66.84 448.43,67.19 450.73,64.94 453.03,66.08 455.33,66.31 457.63,63.96 459.93,63.65 462.23,63.99 464.53,61.60 466.83,62.70 469.13,63.20 471.43,60.84 473.73,60.27 476.03,60.92 478.33,58.75 480.63,59.05 482.93,59.78 485.23,57.76 487.53,56.89 489.83,57.65 492.13,55.56 494.43,55.75 496.73,56.58 499.03,54.57 501.33,53.58 503.63,54.46 505.93,52.40 508.23,52.59 510.53,53.39 512.83,51.45 515.13,50.12 517.43,51.23 519.73,49.48 522.03,49.06 524.33,50.12 526.63,48.76 528.93,46.70 531.23,47.88 533.53,46.40 535.83,45.68 538.13,47.05 540.43,45.87 542.73,43.40 545.03,44.77 547.33,43.89 549.63,42.33 551.93,43.66 554.23,43.02 556.53,40.55 558.83,41.19 561.13,40.89 563.43,39.14 565.73,40.51 568.03,40.02 570.33,37.55 572.63,38.08 574.93,37.85 577.23,35.99 579.53,37.28 581.83,37.01 584.13,34.51 586.43,34.92 588.73,34.70 591.03,32.57 593.33,33.97 595.63,33.97 597.93,31.47 600.00,31.47" stroke="var(--blue)"/><g id="marker" transform="translate(194.74 0)"><path d="M0 8V206" class="rl-guide"/><circle id="root-dot" r="6" fill="var(--green)" cy="113.62"/><circle id="rear-dot" r="6" fill="var(--blue)" cy="126.88"/></g>
+  </svg>
+  <div class="rl-buttons"><button type="button" data-t="3">3 s · 机身过线</button><button type="button" data-t="3.19">3.19 s · 全身过线</button><button type="button" data-t="12">12 s · 结束</button></div>
+  <input id="time" aria-label="查看仿真时刻，单位秒" type="range" min="0.005" max="12" step="0.005" value="3.19">
+  <div class="rl-readout"><strong id="stamp">3.190 s</strong><span id="body-x">机身 1.431 m</span><span id="rear-x">最后缘 1.082 m</span></div>
+  <p id="reading">全身刚刚越过判定线。下一次控制更新时，前进指令归零。</p>
+  <figcaption>横轴为时间（秒），纵轴为前进方向的位置（米）。每 5 ms 采样一次。墙的远沿在 1.00 m，我额外留了 8 cm，要求全身碰撞形状的最后缘也越过 1.08 m。</figcaption>
+</figure>
+<p>3.00 秒时，机身参考点已经过了墙，身体最后缘还在 0.831 m。直到 3.19 秒，全身才通过。随后前进指令归零，到回放结束，机身又向前走了约 <strong>2.50 m</strong>。这次越过了墙，却没能站稳两秒。我会同时看机身姿态、线速度、角速度和四足承重，要求它们连续两秒都达标。</p>
+<h2 id="protocol">1. 策略每 20 毫秒做一次什么决定？</h2>
+<p>我在 STM32 上做控制时，会先列出一个周期内读什么、算什么、写什么。理解机器人的强化学习也可以从这里开始。</p>
+<div class="rl-flow">
+  <div><b>观测</b><span>235 维输入</span><small>身体、指令、地形</small></div>
+  <div><b>策略</b><span>12 维动作</span><small>每个关节一个值</small></div>
+  <div><b>关节控制</b><span>位置目标</span><small>PD 跟踪目标角度</small></div>
+  <div><b>仿真环境</b><span>4 × 5 ms</span><small>返回新观测和奖励</small></div>
+</div>
+<p><strong>状态</strong>描述机器人和环境此刻的情况。<strong>观测</strong>是我实际交给策略的那部分信息。这次输入包括机身速度、重力方向、关节位置和速度、速度指令、上一次动作与高度扫描。墙体高度由已知的仿真几何叠加到扫描里。这里没有使用真机相机。</p>
+<p><strong>策略</strong>把观测映射到动作分布。训练时从分布中采样，机器人就有机会尝试不同的动作。这一轮实验中，Go2 有 12 个受控关节，每个动作分量都要经过缩放，再加到对应关节的默认角度上。</p>
+<div class="rl-math">目标角度 = 默认角度 + 0.25 × 动作值</div>
+<p>举个换算例子，若某个关节的动作值为 0.4，目标就是在默认角度上加 0.10 rad，约 5.7°。下层 PD 控制器根据位置和速度误差算出关节力矩。实际转过多少，还取决于跟踪误差、力矩限制和脚下的接触。仿真物理每 5 ms 推进一步，策略每 20 ms 更新一次目标。</p>
+<h2 id="reward">2. 过了墙还往前走，奖励在鼓励什么？</h2>
+<p><strong>奖励</strong>是这一步得到的分数。<strong>回报</strong>从这一步开始，把后续奖励按时间折算后相加。假如机器人现在收腿，几十毫秒后才避开碰撞，训练也要能把这个好结果算回前面的动作。</p>
+<div class="rl-math">G<sub>t</sub> = r<sub>t</sub> + γ r<sub>t+1</sub> + γ² r<sub>t+2</sub> + …</div>
+<p>γ 是折扣因子。它越接近 1，后面的奖励保留得越多。这轮训练的 γ 为 0.99。假设 10 步后得到 1 分，它对当前回报的贡献约为 0.99¹⁰，也就是 0.904 分。10 步在这里对应 0.20 秒。</p>
+<h3>我把过墙前后的奖励分开检查</h3>
+<p>接近墙时，我希望 Go2 提前抬起头部。头部前缘进入墙前 30 cm 后，我逐渐加大净空不足的惩罚，参考高度是墙顶以上 2 cm。这样可以告诉策略哪里容易撞，又把何时抬腿、哪条腿先落交给它探索。</p>
+<p>全身过墙后，站稳奖励开始考虑机身速度、角速度、姿态和四脚支撑。我回头查了前进奖励，发现只要机身刷新了本回合最远位置，就能继续得分。按这项奖励的权重 6 估算，多走的 2.50 米还能拿到约 15 分。这个数只算前进一项，未折扣，也没有扣掉其他代价。</p>
+<blockquote>我给了零速指令，却还在给继续前进加分。要验证这是不是停不下来的主因，下一组实验应从相同权重出发，只改过墙后的前进奖励，再同时比较越障和停稳表现。</blockquote>
+<h2 id="gradient">3. 从一次尝试到策略梯度</h2>
+<p>仿真能告诉我脚有没有碰墙，却不会直接给出一个标准答案，告诉我两百毫秒前右膝该弯几度。强化学习要靠一批尝试来估计，怎样调整策略才能让平均回报提高。</p>
+<p>先看基础的 <strong>REINFORCE</strong> 算法。把一段连续交互称为一次采样轨迹（rollout）。对每一步，记下当时的观测、采到的动作和后续回报。可以把单步策略损失写成下面这样。</p>
+<div class="rl-math">L<sub>t</sub> = −G<sub>t</sub> log π<sub>θ</sub>(a<sub>t</sub> | o<sub>t</sub>)</div>
+<p>π<sub>θ</sub> 是参数为 θ 的策略。这里是连续动作，π 表示在观测 o 下采到动作 a 附近的概率密度。计算梯度时，先把回报当作固定权重，再对整批轨迹的损失求平均，沿损失下降的方向更新。单看一个正回报样本，这会倾向于提高相应动作的对数密度。在这个写法里，损失梯度的反方向就是我们估计的策略改进方向。</p>
+<p>有个麻烦。平地上拿 5 分，可能比平时差。在墙沿失去平衡时还能拿 2 分，却可能已经做得很好。直接拿分数来衡量动作，容易把起点的难易也算进去。</p>
+<h2 id="advantage">4. 这一步比平时好吗？</h2>
+<p>在我使用的 Actor–Critic 结构中，<strong>Actor</strong> 给出动作分布，<strong>Critic</strong> 估计从当前状态出发，按这套策略继续走，平均还能拿多少回报。这个估计就是判断动作表现的参照。训练时，Critic 也要学习，做法是缩小预测值和回报目标之间的误差。</p>
+<p>用 V(s) 表示状态价值，Q(s, a) 表示先做指定动作、再跟随当前策略的预期回报。两者相减得到<strong>优势</strong>。例如，某个姿态下通常只能拿到 −3 分，这次调整落脚后拿到 −1 分。用这次回报减去基线，估计优势为 +2。结果仍是负分，这个动作却值得鼓励。</p>
+<div class="rl-math">A(s, a) = Q(s, a) − V(s)</div>
+<h3>碰撞发生得晚，怎样估计前几步的贡献？</h3>
+<p>等一整回合结束，再用实际回报减去价值估计，是蒙特卡洛估计。它会受后面许多偶然事件影响。也可以只看一步，用这一步奖励加上下一个状态的折扣价值，再减去原来的预期。这就是时序差分（TD）误差 δ。</p>
+<div class="rl-math">δ<sub>t</sub> = r<sub>t</sub> + γ V(s<sub>t+1</sub>) − V(s<sub>t</sub>)<br>Â<sub>t</sub> = δ<sub>t</sub> + γλ Â<sub>t+1</sub></div>
+<p>第二行是广义优势估计（GAE）的递推形式。它从后往前算，把后几步的误差按距离打折。举个算例，当前误差为 0，下一步优势是 −2。代入这次的 γ = 0.99、λ = 0.95，当前优势就是 −1.881。即使这一步没有撞墙的惩罚，后一步的坏结果也能影响这一步。</p>
+<p>γ 决定未来奖励的折扣，λ 决定后几步的误差能传回多少。λ 越小，估计越依赖 Critic 对下一步的判断。</p><p>上式写的是同一回合内的连续两步。真正终止时，未来价值按零处理。若只因采样窗口已满而停下，仍用最后状态的价值估计接上后续回报。环境重置后，新回合的误差不能接到旧回合上。</p>
+<h2 id="ppo">5. PPO 怎样用同一批动作训练多次？</h2>
+<p>采样时，我保存旧策略给这组动作的对数密度。训练时，把<strong>同一条观测、同一个动作</strong>交给更新中的策略，重新计算密度。新旧密度的比值 ρ 大于 1，就表示当前策略在这个动作附近更倾向于采样。</p>
+<div class="rl-math">ρ = exp(log π<sub>新</sub> − log π<sub>旧</sub>)<br>J = min(ρ Â, clip(ρ, 1 − ε, 1 + ε) Â)</div>
+<p>近端策略优化（PPO）在这里采用裁剪版本，训练时尽量提高这项策略目标。本轮设定 ε = 0.2，clip 会把比值截到 0.8 与 1.2 之间。为什么还要取较小值？试着在下图切换优势的正负，再拖动比值。虚线是直接相乘的结果，实线是这一条样本实际贡献的目标值。</p>
+<figure class="rl-panel" id="clip">
+  <div class="rl-top"><strong>PPO 裁剪如何改变目标值</strong><span>示例 · ε = 0.2</span></div>
+  <div class="rl-buttons" aria-label="选择示例优势"><button type="button" data-adv="1" aria-pressed="true">正优势 +1</button><button type="button" data-adv="-1" aria-pressed="false">负优势 −1</button></div>
+  <div class="rl-legend"><span>裁剪目标</span><span class="rl-raw">原始目标</span></div>
+  <svg viewBox="-32 0 650 226" role="img" aria-label="正优势时裁剪目标在 1.2 以后保持水平，负优势时在 0.8 之前保持水平">
+    <rect x="212" width="176" y="12" height="170" fill="var(--green)" opacity=".065"/>
+    <path class="rl-grid" d="M36 29H564M36 97H564M36 165H564"/>
+    <path class="rl-guide" d="M212 12V182M388 12V182"/>
+    <g id="yvalues" class="rl-ticks" text-anchor="end"><text x="22" y="35">1.6</text><text x="22" y="103">1.0</text><text x="22" y="171">0.4</text></g>
+    <g class="rl-ticks" text-anchor="middle"><text x="36" y="207">0.4</text><text x="212" y="207">0.8</text><text x="300" y="207">1.0</text><text x="388" y="207">1.2</text><text x="564" y="207">1.6</text><text x="604" y="206">ρ</text></g>
+    <path id="raw" class="rl-stroke" d="M36 165L564 29" stroke="var(--blue)" stroke-dasharray="8 7"/>
+    <path id="limited" class="rl-stroke" d="M36 165L388 74.33H564" stroke="var(--green)"/>
+    <line id="needle" class="rl-guide" x1="476" x2="476" y1="12" y2="182"/>
+    <circle id="raw-dot" cx="476" cy="51.67" r="6" fill="var(--blue)"/>
+    <circle id="clip-dot" cx="476" cy="74.33" r="7" fill="var(--green)"/>
+  </svg>
+  <input aria-label="新旧策略密度比" type="range" id="rho" min="0.4" max="1.6" step="0.01" value="1.4">
+  <div class="rl-readout"><strong id="ratio">ρ = 1.40</strong><span id="unclip">原始值 1.40</span><span id="objective">目标值 1.20</span></div>
+  <p id="effect">这个动作优于预期。密度比已经超过 1.2，再提高也不会增加这条样本的目标值。</p>
+  <figcaption>横轴为密度比，纵轴为单个样本的策略目标。两条线重合时，裁剪没有改变目标值。数值用于演算。</figcaption>
+</figure>
 
-  <h2 id="curriculum">2. 训练难题之前，先确认难题进入了数据</h2>
-  <p>大规模并行训练与地形课程可以提高足式策略的训练效率，Rudin 等人的工作提供了相应方法依据 <a href="#ref-parallel" aria-label="参考文献 2">[2]</a>。我的实际问题是：混合场中虽然配置了高台阶和宽缺口，原课程在短训窗口内却几乎没有提供高档地形曝光。</p>
-  <p>2026-10-13 的对照从同一检查点恢复模型、优化器与课程状态，使用 seed42、2048 个环境，每组 100 次更新，只改变困难地形的出生难度采样。两类台阶与五缺口采用 40% 原课程、40% 等级 4–6、10% 等级 7–8、10% 等级 9；其他地形沿用原课程。这个比例是该轮实验设计值。</p>
-  <p><strong>我同时记录出生比例与实际时间曝光。</strong>高难回合较早结束时，两者会不同；强制挑战等级也单独记录，不覆盖机器人通过课程获得的等级缓存。等级内几何仍有随机性，最高等级不能直接等同于每回合都训练精确的 15 cm 台阶或 20 cm 缺口。</p>
+<p>优势为正时，ρ 超过 1.2，继续提高密度不再给这个样本增加收益。优势为负时，ρ 低于 0.8，继续降低密度也不再增加收益。往不利的方向走，原来的惩罚仍然保留。<strong>裁剪作用于优化目标，关节角和力矩要在控制侧另行限制。</strong>更新后的比值也可能超出这个区间。</p>
+<h3>对应到我这轮单墙训练</h3>
+<ol>
+<li><strong>采集。</strong>2,304 个并行环境各走 24 步，每批共 55,296 个环境步。按 20 ms 的周期，一个环境只贡献了 0.48 秒的交互，可能才走到墙前。</li>
+<li><strong>估计。</strong>Critic 给出价值估计，结合奖励倒推 GAE。保留这批样本的旧对数密度和优势，供后面的多轮更新复用。</li>
+<li><strong>更新。</strong>我用的强化学习库 RSL-RL 把这批数据分成 4 个小批次，重复训练 5 轮。Actor 使用裁剪目标，Critic 拟合回报目标，再加入鼓励探索的熵项。之后重新采样。</li>
+</ol>
+<p>我沿用了已有的 Actor 和 Critic 权重，改变奖励后重建优化器，新增 25 轮采样与更新。这里的 25 轮是续训量。前后两次回放还不足以把越障变化单独归因于净空奖励。</p>
+<details class="rl-note"><summary>读大模型强化学习时看到的 GRPO 和 KL，和这里有什么关系？</summary>
+<p>生成文本时，动作可以是选下一个词元。对同一题采样多份答案，GRPO 可以用组内相对得分估计优势，省去独立的价值网络。机器人在不同姿态、不同地形上采到的轨迹难度不同，直接把并行环境的分数放在一起比较，会混入起点差异。</p>
+<p>还要分清两个参照。PPO 比值里的旧策略负责采集当前批次，下一批会更换。语言模型训练中也常用 KL 散度约束当前策略与固定参考模型的差异。我这次 Go2 训练用的是带 Critic 和 GAE 的 PPO，采用固定学习率，没有加固定参考模型的 KL 惩罚，也没有使用 GRPO。</p></details>
+<h2 id="curriculum">6. 如果策略很少看到难题</h2>
+<p>另一次 Go2 训练里，我在场景中放了不同高度的台阶和连续五个缺口。配置里有最难的等级，但我按实际采样步数统计，原课程下五缺口的 9 级样本数是 <strong>0</strong>。在这样一批数据里，PPO 再多算几轮，也学不到该等级特有的落脚经验。</p>
+<p>我让两组从同一检查点恢复策略、优化器和课程进度，各在 2,048 个环境中训练 100 轮。只调整两种台阶和五缺口的起始难度。混合组保留 40% 原课程，其余按 40%、10%、10% 分到 4–6 级、7–8 级和 9 级。</p>
+<p>难度越高，机器人越可能提前摔倒。即使 10% 的回合从 9 级开始，真正采到的 9 级数据也可能不足 10%。这次五缺口的 9 级样本占比实测为 <strong>7.20%</strong>。</p>
+<h3 id="results">完成路线和干净完成，要分开看</h3>
+<table class="data-table"><caption>同起点短训后，每项固定评估 32 回合</caption>
+<thead><tr><th scope="col">评估项</th><th scope="col">原课程</th><th scope="col">混合难度</th></tr></thead>
+<tbody>
+<tr><td>15 cm 台阶到顶保持</td><td>3 / 32</td><td>27 / 32</td></tr>
+<tr><td>20 cm 五缺口走完全程</td><td>4 / 32</td><td>30 / 32</td></tr>
+<tr><td>20 cm 五缺口干净完成</td><td>0 / 32</td><td>0 / 32</td></tr>
+<tr><td>15 cm 五缺口干净完成</td><td>18 / 32</td><td>3 / 32</td></tr>
+<tr><td>5 cm 台阶到顶保持</td><td>32 / 32</td><td>29 / 32</td></tr>
+</tbody></table>
+<p>这里的“干净完成”要求走完路线，同时没有检测到脚以外的部位接触地形。看 20 cm 缺口，混合组走完了 30 次，却没有一次干净完成。再看更窄的 15 cm 缺口，原有的干净完成能力还退步了。我保留了原基线，没有直接把这组训练延长。</p>
+<details class="rl-note"><summary>查看两轮实验的评估条件与原始计数</summary>
+<p>2026 年 10 月 13 日的短训对照使用随机种子 42。每个测试场景使用 16 个环境，每个环境 2 回合，前进指令为 0.8 m/s。台阶要求完整到顶、保持 0.2 秒且无基座终止。按起始等级抽样的训练地形在等级内仍有变化，表中厘米数对应固定测试地形。</p>
+<p id="contact">10 月 21 日的航向保持实验换了台阶判据，要求完整向前离场。对同一检查点 <code>model_2916.pt</code>，我用评估种子 42、43、44 各测 32 回合。15 cm 台阶和 20 cm 五缺口都走完了 96 / 96，干净完成分别为 55 / 96 和 80 / 96。回测 10 cm 缺口时，干净完成 24 / 32，低于我设定的 25 / 32 门槛。</p>
+<p>非足接触按滚动接触力历史和 1 N 阈值标记。相邻窗口可重叠，无法据此精确统计独立碰撞次数。两轮任务判据不同，不能把这些数字直接连成一条学习曲线。</p></details>
+<h3 id="symmetry">先检查训练和回放是否用了同一套动作</h3>
+<p>Go2 左右对称，我让策略分别处理原始观测和左右镜像的观测，再把后者的动作映射回来，合成一个高斯分布。训练从这个分布采样，PPO 也用它计算对数密度。确定性回放取对应的均值。</p>
+<p>如果回放代码只跑原始观测那一支，同一份权重就可能走出不同的步态。因此我先核对左右关节顺序、符号和扫描点映射。对称投影本身带来了多少提升，还缺单独的消融对照。</p>
+<h3 id="next">续训时，我会回看中间的模型</h3>
+<p>在 2026 年 10 月 21 日的航向保持实验中，我每新增 5 轮更新就评估一次。第 10 轮的模型走完了两项核心路线，继续到第 15、20、25 轮时，目标筛查都出现了回退。现在我会同时保存权重、优化器状态、学习率和课程进度，记录从哪里恢复、改了哪一项、又训练了几轮。</p>
+<h2 id="g1">7. 从 Go2 仿真到 G1 真机</h2>
+<p>到了 G1，我把问题换成了“部署端收到的输入，和训练时假设的输入相差多少”。这个问题要把两条工作分开讲。</p>
+<p><strong>行走训练。</strong>我用 AMP_mjlab 训练平地行走策略。AMP 用参考动作给出运动风格上的示范，任务奖励则关心是否跟上速度指令。导出 ONNX 后，我把相同的观测分别送进 PyTorch 和 ONNX，逐关节比较动作输出，再放到仿真里看整机表现。真机遥控走停用的是部署工程附带的平地模型。</p>
+<p><strong>视觉上楼。</strong>我使用了 Hiking in the Wild 公开的站立和楼梯权重，负责接入实时深度、做 MuJoCo 对照和真机调试。控制端大约每 20 ms 给出一次关节目标。如果深度图额外延迟 80 ms，相当于晚了约四个控制周期。</p>
+<p>在同一个 15 cm 台阶仿真场景里，无附加延迟的一次回放没有检测到立面接触。加入 80 ms 延迟后，右脚碰到立面，机器人仍然走完了路线。两个工况各测了一次。这个现象值得继续测，单凭它还解释不了真机那次脚尖碰沿。</p>
+<p class="rl-related"><a href="/projects/g1-locomotion/">看 G1 上楼与仿真对照 →</a> <a href="/projects/go2/">看 Go2 越障项目 →</a></p>
+<div class="callout" id="limits"><strong>回到开头的 3.19 秒。</strong>如果只保存一个“通过”标记，我就看不到后面多走了 2.50 米。现在做新任务时，我会先写下完成条件，再把观测、动作、分项奖励和接触记录对齐到同一条时间轴上。这样下一次训练前，我就能说清楚要改什么，以及什么结果会让我放弃这次改动。</div>
+<h2 id="references">延伸阅读</h2>
+<ul class="rl-refs">
+<li><a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html">策略梯度与基线</a> · OpenAI Spinning Up，从轨迹采样推到策略更新。</li>
+<li><a href="https://arxiv.org/abs/1506.02438">广义优势估计（GAE）</a> · Schulman 等，理解多步误差的加权。</li>
+<li id="ref-ppo"><a href="https://arxiv.org/abs/1707.06347">Proximal Policy Optimization Algorithms</a> · PPO 原论文。对照<a href="https://spinningup.openai.com/en/latest/algorithms/ppo.html">裁剪目标的分段解释</a>阅读。</li>
+<li id="ref-parallel"><a href="https://proceedings.mlr.press/v164/rudin22a.html">Learning to Walk in Minutes</a> · 并行仿真与地形课程。</li>
+<li id="ref-symmetry"><a href="https://arxiv.org/abs/2403.04359">Symmetry Considerations for Learning Task Symmetric Robot Policies</a> · 对称增强和镜像损失。</li>
+<li><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath</a> · GRPO 的组内比较方法。</li>
+</ul>
+<p><a href="/blog/contact-stop-review/">继续阅读《四足运动控制方法论》 →</a></p>
 
-  <h2 id="results">3. 看见进步，也检查为此付出的代价</h2>
-  <p>以下是上述两组短训的固定评估：seed42、16 环境 × 2 回合、0.8 m/s。该轮台阶使用当时的“完整到顶并保持 0.2 秒、无基座终止”判据，与后续完整前向离场协议分开解释。</p>
-  <table class="data-table"><caption>难度混合采样：同起点、同预算短训对照</caption><thead><tr><th scope="col">检查项</th><th scope="col">原课程</th><th scope="col">难度混合</th></tr></thead><tbody>
-    <tr><td>15 cm 台阶到顶保持</td><td>3 / 32</td><td>27 / 32</td></tr>
-    <tr><td>20 cm 五缺口路线完成</td><td>4 / 32</td><td>30 / 32</td></tr>
-    <tr><td>20 cm 五缺口零非足接触完成</td><td>0 / 32</td><td>0 / 32</td></tr>
-    <tr><td>5 cm 台阶到顶保持</td><td>32 / 32</td><td>29 / 32</td></tr>
-    <tr><td>15 cm 五缺口零非足接触完成</td><td>18 / 32</td><td>3 / 32</td></tr>
-  </tbody></table>
-  <p>困难路线完成数提高，但接触质量与低档能力没有一起改善。因此我保留了原基线，没有据此扩大训练。这次对照支持“检查训练曝光、针对困难任务补充数据”的做法；单训练种子、100 次更新不能证明收敛，也不能证明曝光是全部失败的唯一原因。</p>
-
-  <h2 id="symmetry">4. 对称性先做接口核对，再进入训练</h2>
-  <p>左右动作不协调时，我先检查镜像后的观测、关节动作、命令与高度扫描是否对应，再比较增强、镜像损失与等变策略。Mittal 等人的研究讨论了 on-policy 场景中的数据增强与镜像损失 <a href="#ref-symmetry" aria-label="参考文献 3">[3]</a>，可以用来理解方法差异。</p>
-  <p>本地后续采用的左右等变高斯分布投影是项目中的具体实现，不等同于逐项复现该论文。训练时的采样、PPO 概率计算和播放推理必须使用同一变换；换一种播放入口得到的表现，不能直接用于评判训练效果。加入一种对称约束后，仍要检查路线、接触、跟踪和旧能力，镜像误差降低本身不构成验收。</p>
-
-  <h2 id="next">5. 单因素、短分段，并保存可恢复的状态</h2>
-  <p>我的实验顺序是：保留起点 → 写出一个可检验的改动 → 同预算训练对照 → 固定评估 → 决定继续或停止。恢复训练时核对模型、完整优化器、优化器与 PPO 内部学习率、课程缓存和有效配置，并单独记录实际新增更新数。</p>
-  <p>在 2026-10-21 的航向保持实验中，每 5 次更新检查一次；续训 10 次后的 <code>model_2916.pt</code> 完成两项核心目标的三种子路线，继续到 15、20、25 次更新后又出现回退。这说明该轮不能按“最后一个文件”选择模型，也不支持沿用原改动无检查地继续训练。</p>
-
-  <h2 id="contact">6. 固定评估，同时保留接触质量与旧能力</h2>
-  <p>该阶段核心路线采用种子 42、43、44，每种子 16 环境 × 2 回合，固定前进 0.8 m/s、每回合锁定参考航向，并使用 <code>left_right_equivariant_gaussian</code> 推理。<code>model_2916.pt</code> 的 15 cm 台阶与 20 cm 五缺口均完成 96/96；干净完成分别为 55/96、80/96。旧能力筛查中，10 cm 缺口干净完成 24/32，低于 25/32 门槛。</p>
-  <p>接触标记来自策略采样时的滚动接触力历史及 1 N 阈值。重叠窗口不能解释为独立碰撞次数或精确接触时长。多评估种子检查的是同一策略在这些测试条件下的表现，也不能替代多训练种子的算法稳健性研究。</p>
-  <div class="callout" id="limits"><strong>我保留的训练原则：</strong>先核对数据与执行接口，再做单因素短训；目标进展、接触质量和能力保留一起决定是否继续。以上结果限于 Go2 的 Isaac Lab 仿真实验，阶段整体验收仍未完成。</div>
-
-  <h2 id="references">引用论文与使用范围</h2>
-  <ol>
-    <li id="ref-ppo">Schulman, J., Wolski, F., Dhariwal, P., Radford, A. &amp; Klimov, O. (2017). <a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noreferrer">Proximal Policy Optimization Algorithms</a>. arXiv:1707.06347。对应 PPO 算法基础。</li>
-    <li id="ref-parallel">Rudin, N., Hoeller, D., Reist, P. &amp; Hutter, M. (2022). <a href="https://proceedings.mlr.press/v164/rudin22a.html" target="_blank" rel="noreferrer">Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning</a>. CoRL，PMLR 164:91–100。对应并行训练与地形课程；本文难度混合比例来自我的实验。</li>
-    <li id="ref-symmetry">Mittal, M., Rudin, N., Klemm, V., Allshire, A. &amp; Hutter, M. (2024). <a href="https://arxiv.org/abs/2403.04359" target="_blank" rel="noreferrer">Symmetry Considerations for Learning Task Symmetric Robot Policies</a>. ICRA 2024。对应对称数据增强与镜像损失的讨论。</li>
-  </ol>
-  <p>实验依据：2026-10-13 难度采样对照记录、2026-10-21 航向保持与阶段结题记录。论文提供方法背景，本文数字来自本地 Go2 实验；不将论文结果作为我的项目成果。</p>
-  <p><a class="text-link" href="/blog/contact-stop-review/">继续阅读：四足运动控制方法论 →</a></p>
-</article><aside class="article-toc"><h2>文章目录</h2><nav><a href="#protocol">明确训练任务</a><a href="#curriculum">困难地形曝光</a><a href="#results">短训对照与代价</a><a href="#symmetry">对称接口核对</a><a href="#next">分段续训</a><a href="#contact">固定评估</a><a href="#references">引用论文</a></nav></aside></div></div></main>
-<footer class="site-footer"><div class="wrap footer-inner"><span><a href="/">← 返回 kaizack</a></span><span>四足 · 训练技巧</span><span>© 2026</span></div></footer></body></html>
+</article><aside class="article-toc"><h2>文章目录</h2><nav><a href="#protocol">01　观测与关节动作</a><a href="#reward">02　奖励与回报</a><a href="#gradient">03　策略梯度</a><a href="#advantage">04　价值与优势估计</a><a href="#ppo">05　PPO 裁剪与更新</a><a href="#curriculum">06　Go2 训练对照</a><a href="#g1">07　G1 训练与部署</a><a href="#references">延伸阅读</a></nav></aside></div></div></main>
+<footer class="site-footer"><div class="wrap footer-inner"><span><a href="/">← 返回 kaizack</a></span><span>运动控制 · 强化学习</span><span>© 2027</span></div></footer><script src="/blog/go2-evaluation/figures.js"></script></body></html>
